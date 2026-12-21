@@ -1,0 +1,72 @@
+# Commandant EGM au MO/RO
+
+Jeu pédagogique de maintien de l'ordre pour la gendarmerie mobile. **Un seul fichier HTML autonome** (`index.html`, environ 160 Ko ; nom de livraison à l'utilisateur : « Commandant EGM au MO-RO.html ») : HTML, CSS et un seul `<script>` dont tout le code est enfermé dans un bloc `{ ... }` (rien n'est global).
+
+## Règles de travail
+
+- Réponses **courtes, en français**, sans récapituler les étapes.
+- **Ne jamais lire le fichier entier.** Chercher avec `grep`, Python ou `sed` ciblés, puis faire des remplacements exacts.
+- Après chaque modification :
+  1. extraire le script et vérifier la syntaxe : `python3 -c "import re;s=open('index.html',encoding='utf-8').read();open('/tmp/x.js','w').write('\n'.join(re.findall(r'<script>(.*?)</script>',s,re.S)))" && node --check /tmp/x.js`
+  2. tester avec Playwright **seulement si nécessaire** (animation, géométrie).
+- Pour tester de l'intérieur, faire une **copie de test** : insérer `window.__ev=c=>eval(c);` juste avant le `}` final du script, puis `page.evaluate("c=>window.__ev(c)", "...")`. Ne jamais livrer cette copie.
+- Faire un commit git après chaque modification validée.
+
+## Publication (hors Claude Code)
+
+Le jeu vit aussi dans deux artefacts claude.ai, mis à jour depuis une conversation Claude (pas depuis Claude Code) :
+- artefact du jeu : slug `4ed0d356-d652-4b86-ae6b-73bed2b7dda3`, fichier `index.html` ;
+- menu « Choix de l'exercice » : slug `484b3822-cf41-4796-b52c-1992e45502e9`, fichier `jeux/mo.html` (mode patch ; **ne toucher à aucun autre fichier du menu**).
+Les deux fichiers doivent rester identiques (même sha256) à `index.html` de ce dépôt.
+
+## Vocabulaire et présentation
+
+- Ne jamais écrire le mot « gaz » à l'écran : dire **« lacrymogène »** ou **« tir de lacrymogène »**.
+- Les croix rouges sont les **black blocks** (« fauteurs de troubles » dans le code).
+- Toutes les fenêtres `.sheet` ont un rebord bleu épais `#1d3a8a`.
+- Boutons : « Retour au choix de la mission », « Passer au niveau suivant → ».
+- Bilan : erreurs séparées par une ligne vide.
+- L'écran d'accueil (`#mis`, « Choisissez votre mission ») doit rester lisible sur téléphone (gros caractères).
+
+## Structure du jeu
+
+- Écran de départ : seule la fenêtre `#mis`. Variable `MOD` : **1 = Disperser une place**, **2 = Protéger les pompiers**.
+- Pions : `P2, P3, PI, GA, P4` (`BASE`), séparables en groupes `X-1` / `X-2` (`base(id)` donne le peloton).
+- Étape 1 déploiement, étape 2 positions finales, puis cinématique en boucle (2× plus lente) jusqu'à « Niveau suivant ».
+
+### Missions
+
+- Pelotons (`missFor()`) : `proteger` = **Défendre un site**, `barrer` = **Défendre une intersection**, `couvrir`, `interpeller` ; en MOD 2 en plus `escorter` = **Escorter**.
+- Les clés `disperser` et `appuyer` existent encore dans `MISSIONS` mais ne sont plus proposées.
+- Groupe appui (GA), fenêtre `#ga` : **Tir de dispersion**, **Tir d'interdiction 1, 2, 3**. L'ordre des tirs est l'ordre de placement sur le plan (`t.seq`, « TIR N° k »), salves espacées (`GI=900`). Nuages : bouffées blanc cassé qui grandissent, grenade et flash.
+
+### MOD 1 : Disperser une place
+
+- 4 vraies places (Bastille, République, Lille Grand'Place, Bordeaux Victoire) en ordre aléatoire, formes réelles approchées.
+- **Deux temps**, rappelés au joueur à chaque étape (`TPS`, `t1Show`, `askPrep`, premier écran du tutoriel) :
+  - **T1** : défendre les intersections pour que la foule ne se disperse pas dans toutes les directions ;
+  - **T2** : disperser la foule dans la rue de dégagement.
+- Fermeture des rues (`crowdFlow`) : un pion en position finale ferme sa rue, **sauf « Défendre un site »** (il défend le site, pas l'intersection). Le lacrymogène d'interdiction ferme aussi une rue.
+- Tir sur la foule placé avant un tir d'interdiction : les manifestants passent par les rues fermées seulement par le lacrymogène. Phrase du bilan imposée : « Le lacrymogène a été tiré sur la foule avant les tirs d'interdiction : les manifestants sont donc passés par les rues non défendues (par des gendarmes ou du lacrymogène) ».
+- La foule ne bouge qu'au premier lacrymogène qui l'atteint (`crowdStart`).
+- **Repousser** (`pushEx`) : un peloton qui défendait une intersection et finit dans la rue de dégagement, ou à son débouché, repousse les manifestants.
+- **Jonction** (`joinList`) : un peloton qui défendait une intersection et rejoint un autre peloton en position finale garde sa rue fermée.
+- **Cinématique des pions qui repoussent** (`animCrowd`, `pushAt`) :
+  1. le tir de dispersion pousse environ un tiers des manifestants dans la rue, les autres se resserrent sur la place ;
+  2. les pions longent le bord de la place **sans jamais se doubler** (ordre angulaire `phi`) ;
+  3. ils se mettent **en ligne au milieu de la place** (jonction) ;
+  4. ils repoussent ensemble ceux qui restent, puis entrent **en file** dans la rue, le plus loin en tête, chacun derrière le précédent ;
+  5. **aucun croisement** de pions.
+- **Véhicules** : ils ne suivent que lorsque tous les pions sont entrés dans la rue de dégagement, toujours derrière le dernier pion. Les pions sont toujours derrière les manifestants.
+- **Black blocks** : seuls le PI ou un groupe du PI en « Interpeller » peuvent les interpeller. Sinon ils restent sur la place et agressent les pions qui y sont restés.
+
+### MOD 2 : Protéger les pompiers
+
+- 4 quartiers (Minguettes, Villeneuve, Grande Borne, Castellane) avec bâti, voies extérieures et intérieures, rues de contournement.
+- Voiture en feu au centre. Le camion FPT est au milieu de la colonne. Il ne part que si un pion « Défendre un site » est près de la voiture, ou si un peloton (hors GA) est en « Escorter » (ou a touché le camion alors qu'il était sélectionné).
+- Trois bandes de casseurs cachées, décelées à 90 m ; une bande non décelée attaque.
+- Pour chaque pion : mission, puis conduite à tenir (repousser / revenir), puis itinéraire dessiné, puis départ (immédiat / top départ).
+
+## Fonctions clés
+
+`genTown`, `drawTown`, `drawMission`, `drawGas`, `gzShow`, `flow`, `openSheet`, `crowdFlow`, `joinList`, `pushEx`, `evalPlan` (MOD 1), `grpFate` / `evalPlan2` / `anim2` (MOD 2), `animCrowd`, `crowdStart`, `startLevel`, `tutoShow` (tableau `TUTO`), `t1Show`, `askPrep`. Le barème est dans le `<details>` « Comment gagner des points ».
