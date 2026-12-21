@@ -536,12 +536,14 @@ function drawTown(){
 
 /* ---------- Pions ---------- */
 const FILL={PI:'#11183a',GA:'#0f5560'};
+/* peloton séparé en deux groupes : pions bleu clair, texte foncé (le groupe appui garde sa couleur) */
+const isGrp=id=>id.includes('-')&&base(id)!=='GA';
 function makePion(id){
   const g=el('g',{class:'pion',role:'button','aria-label':'Pion '+id},$('pions'));
   el('circle',{r:R+10,fill:'transparent'},g);
-  el('circle',{r:R,fill:FILL[base(id)]||'#1d3a8a',stroke:'#fff','stroke-width':3,filter:'url(#sh)'},g);
+  el('circle',{r:R,fill:isGrp(id)?'#8ccbff':FILL[base(id)]||'#1d3a8a',stroke:'#fff','stroke-width':3,filter:'url(#sh)'},g);
   el('circle',{r:R-6,fill:'none',stroke:'#ffffff66','stroke-width':1},g);
-  el('text',{class:'id','text-anchor':'middle',dy:id.length>2?5:7,style:id.length>2?'font-size:15px':''},g).textContent=id;
+  el('text',{class:'id','text-anchor':'middle',dy:id.length>2?5:7,style:(id.length>2?'font-size:15px;':'')+(isGrp(id)?'fill:#11183a':'')},g).textContent=id;
   g.addEventListener('pointerdown',e=>startDrag(e,id));return g}
 const place=id=>{const s=state[id],q=phase==='fin'&&s.fin?s.fin:s;s.g.setAttribute('transform',`translate(${q.x} ${q.y})`)};
 function svgPt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
