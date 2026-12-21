@@ -1375,7 +1375,7 @@ function tutoEnd(){tk=-1;$('tuto-hl').innerHTML='';$('tuto').classList.remove('o
 /* « Disperser une place » : la mission se déroule en deux temps */
 const TPS='T1 : défendre les intersections pour que la foule ne se disperse pas dans toutes les directions.\nT2 : disperser la foule dans la rue de dégagement.';
 function t1Show(){if(MOD!==1||done||phase!=='dep'||IDS.some(k=>state[k]&&state[k].onMap))return;
-  $('tp-t').textContent='Vous êtes dans le 1er temps';$('tp-p').textContent='Placez vos pions pour défendre les intersections : la foule ne doit pas se disperser dans toutes les directions.';show('tps')}
+  $('tp-t').textContent='Vous êtes dans le 1er temps';$('tp-p').textContent='Placez vos groupes/pelotons ou appliquez des tirs d\'interdiction.';show('tps')}
 $('tp-ok').addEventListener('click',closeAll);
 /* tous les pions sont placés : fin du 1er temps, début du 2e */
 function askPrep(){const m1=MOD===1;$('ask-t').textContent=m1?'Vous commencez le 2e temps':'Déploiement terminé ?';$('ask-tp').hidden=!m1;
