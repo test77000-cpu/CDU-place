@@ -57,7 +57,7 @@ button.sm{min-height:36px;padding:0 10px;font-size:14px}.mini #res-body{display:
 details{margin-top:14px;font-size:14px;color:var(--muted)}
 summary{cursor:pointer;font-weight:600;color:var(--ink);min-height:32px}
 details ul{margin:6px 0 0;padding-left:20px}details li{margin-bottom:4px}
-.sheet{border:6px solid #1d3a8a}#tuto .row{flex-wrap:nowrap}#tuto.first #tu-skip{order:2}#tuto.first p,#tps p{font-size:20px;line-height:1.35}#tuto .row button{flex:1 1 0;padding:0 8px}
+.sheet{border:6px solid #1d3a8a}#tuto .row{flex-wrap:nowrap}#tuto.first #tu-skip{order:2}#tuto.first p,#tps p,#ask-tp{font-size:20px;line-height:1.35}#tuto .row button{flex:1 1 0;padding:0 8px}
 /* écran de départ : seule la fenêtre de choix de mission est visible */
 body.pick header,body.pick #step,body.pick .bar,body.pick #log,body.pick details,body.pick #map,body.pick #result{display:none!important}
 body.pick .board{background:none;box-shadow:none;overflow:visible;min-height:calc(100vh - 24px);display:flex;align-items:center;justify-content:center}
@@ -177,7 +177,7 @@ body.pick #mis{position:static;transform:none;margin:12px auto;transition:none}#
 <div class="sheet" id="ask" role="dialog" aria-labelledby="ask-t">
   <h2 id="ask-t">Déploiement terminé ?</h2>
   <p id="ask-tp" style="white-space:pre-line" hidden></p>
-  <p>Il reste une étape : placer les pions en <b>position finale</b>, là où ils seront une fois la foule dispersée.</p>
+  <p id="ask-p2">Il reste une étape : placer les pions en <b>position finale</b>, là où ils seront une fois la foule dispersée.</p>
   <div class="row"><button type="button" class="pri" id="yes">Placer les pions en position finale</button><button type="button" id="no">Non, j'ajuste</button></div>
 </div>
 </div>
@@ -1373,13 +1373,12 @@ function tutoShow(k){tk=k;const st=TUTO[k],g=$('tuto-hl');g.innerHTML='';
   const tu=$('tuto');tu.classList.toggle('top',!!st.top);tu.classList.toggle('first',k===0);tu.classList.add('on');mode={t:'tuto'};inView(tu);$('tu-next').focus({preventScroll:true})}
 function tutoEnd(){tk=-1;$('tuto-hl').innerHTML='';$('tuto').classList.remove('on');mode=null;stepBar();check();t1Show()}
 /* « Disperser une place » : la mission se déroule en deux temps */
-const TPS='T1 : défendre les intersections pour que la foule ne se disperse pas dans toutes les directions.\nT2 : disperser la foule dans la rue de dégagement.';
 function t1Show(){if(MOD!==1||done||phase!=='dep'||IDS.some(k=>state[k]&&state[k].onMap))return;
   $('tp-t').textContent='Vous êtes dans le 1er temps (déploiement)';$('tp-p').textContent='Placez vos groupes/pelotons ou appliquez des tirs d\'interdiction.';show('tps')}
 $('tp-ok').addEventListener('click',closeAll);
 /* tous les pions sont placés : fin du 1er temps, début du 2e */
-function askPrep(){const m1=MOD===1;$('ask-t').textContent=m1?'Vous commencez le 2e temps':'Déploiement terminé ?';$('ask-tp').hidden=!m1;
-  $('ask-tp').textContent=m1?'Tous vos pions sont placés : le 1er temps est terminé. Vous commencez le 2e temps : disperser la foule dans la rue de dégagement.\n\nRappel, la mission se déroule en deux temps :\n'+TPS:'';
+function askPrep(){const m1=MOD===1;$('ask-t').textContent=m1?'Vous commencez le 2ème temps (dispersion)':'Déploiement terminé ?';$('ask-tp').hidden=!m1;$('ask-p2').hidden=m1;
+  $('ask-tp').textContent=m1?'Appliquez votre tir de dispersion et placez vos groupes/pelotons dans leur position finale.':'';
   $('fi-t').textContent=m1?'2e temps : position finale':'Étape 2 : position finale'}
 const tuStep=(k,d)=>{while(TUTO[k]&&((MOD===2&&TUTO[k].m1)||(MOD!==2&&TUTO[k].m2)))k+=d;return k};
 $('tu-next').addEventListener('click',()=>{tk<TUTO.length-1?tutoShow(tuStep(tk+1,1)):tutoEnd()});
