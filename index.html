@@ -942,7 +942,12 @@ function animCrowd(P,cb){if(MOD===2){const m=anim2(P,cb);log(m);return m}const C
   /* position d'un point le long de l'axe de poussée : distance dans la rue de dégagement, ou projection sur la place */
   const axF=p=>stD(p,exS)<=40&&dC(p)>CR?dC(p):(p.x-CX)*ux+(p.y-CY)*uy;
   const pushK=KS(P).filter(k=>{const q=P[k],f=q.fin||q;return base(k)!=='GA'&&(q.m==='disperser'||(q.fin&&dist(q,q.fin)>8&&stD(f,exS)<=40&&dC(f)>CR-25))});
-  const exD=Math.max(0,...KS(P).map(k=>{const f=P[k].fin||P[k];return stD(f,exS)<=40&&dC(f)>CR?dC(f):0}));
+  /* jonction : un pion qui rejoint, en position finale, un pion qui repousse manœuvre avec lui, même s'il finit à côté de la rue de dégagement */
+  {const cand=joinList(P).map(j=>j.k).filter(k=>base(k)!=='GA'&&dist(P[k],P[k].fin)>8);let more=true;
+    while(more){more=false;for(const k of cand)if(!pushK.includes(k)&&pushK.some(q=>dist(P[q].fin||P[q],P[k].fin)<=JD)){pushK.push(k);more=true}}}
+  /* distance d'une position finale le long de la rue de dégagement (point de l'axe le plus proche si elle est à côté de la rue) */
+  const exDist=f=>{if(dC(f)<=CR||stD(f,exS)<=40)return dC(f);let b=CR,m=1e9;for(let d=CR;d<=CR+500;d+=4){const l=dist(along(exS,d),f);if(l<m){m=l;b=d}}return b};
+  const exD=Math.max(0,...KS(P).map(k=>{const f=P[k].fin||P[k];return(stD(f,exS)<=40||pushK.includes(k))&&dC(f)>CR?exDist(f):0}));
   const mv=dots.map((d,j)=>{const i=!fl.moves||(fl.onlyGas&&j%6===1)?-1:!fl.exOpen?(fl.leaks.length?fl.leaks[j%fl.leaks.length]:-1):fl.leaks.length&&j%4===0?fl.leaks[(j>>2)%fl.leaks.length]:fl.ex;
     if(i<0){const x0=town.crowd[j][0],y0=town.crowd[j][1],q=fl.moves&&!fl.onlyGas?{x:CX+(x0-CX)*.8,y:CY+(y0-CY)*.8}:{x:x0,y:y0};return{d,x0,y0,m:q,e:q,dl:CS+r()*900}}
     const st=S[i],
@@ -969,23 +974,28 @@ function animCrowd(P,cb){if(MOD===2){const m=anim2(P,cb);log(m);return m}const C
     const pts=[o.a],i0=onStreet(o.a);if(i0>=0&&dC(o.a)>CR+5)pts.push(along(S[i0],CR+4));
     {const e=pts[pts.length-1];let a0=phi(e);if(dC(e)<rr-4)pts.push({x:CX+Math.cos(thB+a0)*rr,y:CY+Math.sin(thB+a0)*rr});
       const nS=Math.max(1,Math.ceil(Math.abs(ps_-a0)/.12));for(let i=1;i<=nS;i++){const t=a0+(ps_-a0)*i/nS;pts.push({x:CX+Math.cos(thB+t)*rr,y:CY+Math.sin(thB+t)*rr})}}
-    o.p1=mk(pts);o.lat=lat;o.d0=(rim.x-CX)*ux+(rim.y-CY)*uy;o.J=axPt(0,lat);o.dB=dC(o.b)>CR?Math.max(dC(o.b),mouthD):(o.b.x-CX)*ux+(o.b.y-CY)*uy});
+    o.p1=mk(pts);o.lat=lat;o.d0=(rim.x-CX)*ux+(rim.y-CY)*uy;o.J=axPt(0,lat);o.dB=dC(o.b)>CR?Math.max(exDist(o.b),mouthD):(o.b.x-CX)*ux+(o.b.y-CY)*uy});
   const byD=[...pushers].sort((a,b)=>b.dB-a.dB);byD.forEach((o,r)=>o.rI=r);
   const hMax=Math.max(mouthD,...byD.map(o=>o.dB+o.rI*gap));
   const ez=u=>{u=Math.max(0,Math.min(1,u));return u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2};
   /* 0-25 % le long du bord de la place ; 25-33 % en avant jusqu'à la ligne du milieu ; 33-42 % jonction ; 42-100 % poussée */
-  const pushAt=(o,t)=>{if(t<.25)return ppos(o.p1,ez(t/.25));if(t<.33)return axPt(o.d0+(0-o.d0)*ez((t-.25)/.08),o.lat);if(t<.42)return o.J;
-    const h=hMax*ez((t-.42)/.58),d=Math.min(o.dB,Math.max(Math.min(h,mouthD),h-o.rI*gap));return d>=o.dB-.5&&t>.99?o.b:axPt(d,o.lat)};
+  const pushD=(o,t)=>{const h=hMax*ez((t-.42)/.58);return Math.min(o.dB,Math.max(Math.min(h,mouthD),h-o.rI*gap))};
+  const pushAx=(o,t)=>{if(t<.25)return ppos(o.p1,ez(t/.25));if(t<.33)return axPt(o.d0+(0-o.d0)*ez((t-.25)/.08),o.lat);if(t<.42)return o.J;
+    return axPt(pushD(o,t),o.lat)};
+  /* une fois dans la rue, chacun s'écarte peu à peu de l'axe vers sa position finale exacte, sans chevaucher les autres ; pushAx reste sur l'axe et sert de repère à la foule et aux véhicules */
+  const pushAt=(o,t)=>{const p=pushAx(o,t);if(t<.42)return p;let k;
+    if(o.dB>mouthD){const d0=Math.min(CR+R+6,o.dB-40);k=ez((pushD(o,t)-d0)/(o.dB-d0))}else k=ez((t-.9)/.1);
+    const e=axPt(o.dB,o.lat);return{x:p.x+(o.b.x-e.x)*k,y:p.y+(o.b.y-e.y)*k}};
   const TP=2600*1.6+300;
-  let jDrawn=false;
+  let jDrawn=false,pfM=-1e9;
   pm.forEach(o=>o.g.setAttribute('transform',`translate(${o.a.x} ${o.a.y})`));$('fin').classList.add('hid');
   /* deux véhicules suivent la foule qui part par la rue de dégagement, derrière les pelotons qui la poussent */
   let vm=[];
   if(fl.moves&&fl.exOpen&&pm.length){const ex=S[fl.ex],rs=S[town.rear],ee=rs.pts[rs.pts.length-1];
     /* pelotons qui poussent la foule : mission « Disperser », ou pion qui a suivi la foule dans la rue de dégagement */
     const onEx=f=>stD(f,ex)<=40&&dC(f)>CR;
-    const push=KS(P).filter(k=>{const q=P[k],f=q.fin||q;return q.m==='disperser'||(q.fin&&dist(q,q.fin)>8&&onEx(f))});
-    const fds=push.map(k=>{const f=P[k].fin||P[k];return onEx(f)?dC(f):CR+50}).sort((a,b)=>b-a);
+    const push=KS(P).filter(k=>{const q=P[k],f=q.fin||q;return q.m==='disperser'||pushK.includes(k)&&dC(f)>CR||(q.fin&&dist(q,q.fin)>8&&onEx(f))});
+    const fds=push.map(k=>{const f=P[k].fin||P[k];return onEx(f)||pushK.includes(k)&&dC(f)>CR?exDist(f):CR+50}).sort((a,b)=>b-a);
     /* un véhicule par peloton qui pousse, chacun 62 m derrière le précédent (au besoin jusque dans notre rue d'arrivée) */
     let prev=Math.min(...fds)-R-22+62;const ends=fds.map(()=>{prev=prev-62;return prev});
     BASE.slice(0,ends.length).forEach((vid,n)=>{const v=VEH[vid],end=ends[n],pts=[];
@@ -1038,9 +1048,11 @@ function animCrowd(P,cb){if(MOD===2){const m=anim2(P,cb);log(m);return m}const C
           if(t>=.33&&!jDrawn&&pushers.length>1){jDrawn=true;const g=$('crowd'),a=pushers[0].J,b=pushers[pushers.length-1].J;el('path',{d:`M${a.x} ${a.y}L${b.x} ${b.y}`,stroke:'#1d3a8a','stroke-width':5,'stroke-linecap':'round',opacity:.8,class:'jpl'},g);
             el('text',{x:(a.x+b.x)/2,y:(a.y+b.y)/2-R-10,'text-anchor':'middle','font-family':'Barlow Condensed,sans-serif','font-weight':700,'font-size':14,fill:'#1d3a8a',stroke:'#fff','stroke-width':3.5,'paint-order':'stroke',class:'jpl'},g).textContent='JONCTION'}
           if(t>=.5)document.querySelectorAll('#crowd .jpl').forEach(x=>x.remove());
-          if(el_>=CS)pf=Math.max(pf,t<.25?-1e9:axF(p))}
+          if(el_>=CS)pf=Math.max(pf,t<.25?-1e9:axF(pushAx(o,t)))}
         else{t=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;p={x:o.a.x+(o.b.x-o.a.x)*t,y:o.a.y+(o.b.y-o.a.y)*t};if(o.push&&el_>=CS)pf=Math.max(pf,axF(p))}
         o.g.setAttribute('transform',`translate(${p.x} ${p.y})`)}}
+    /* la foule repoussée ne recule jamais */
+    pf=pfM=Math.max(pfM,pf);
     for(const o of mv){let t=Math.max(0,Math.min(1,(el_-o.dl)/T));if(t<1)fin=false;t=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
       if(o.ex){/* la foule reste toujours devant le pion qui la pousse */
         let dd=o.s0+((pushers.length?o.dG:o.dE)-o.s0)*t;if(el_>=CS)dd=Math.max(dd,Math.min(o.dE,pf+o.lead));
@@ -1058,8 +1070,8 @@ function animCrowd(P,cb){if(MOD===2){const m=anim2(P,cb);log(m);return m}const C
     if(fl.arrest){if(el_>T*.35)casMv.forEach(o=>{if(o.g)o.g.setAttribute('opacity',Math.max(0,1-(el_-T*.35)/400))})}
     else{const t=Math.min(1,el_/(T*.8));casMv.forEach(o=>{if(o.g)o.g.setAttribute('transform',`translate(${(o.to.x-o.c.x)*t} ${(o.to.y-o.c.y)*t})`)});if(t>=1&&!casDone){casDone=true;if(fl.onPl)fdoHurt()}}
     /* les véhicules ne suivent que lorsque tous les pions qui repoussent sont entrés dans la rue de dégagement, et restent toujours derrière eux */
-    if(vm.length&&vStart===null){const inS=!pushers.length?el_>=CS:pushers.every(o=>{const p=pushAt(o,Math.max(0,Math.min(1,(el_-150-o.st)/TP)));return axF(p)>=Math.min(o.dB,CR+R)-2});if(inS)vStart=el_}
-    {const back=pushers.length?Math.min(...pushers.map(o=>axF(pushAt(o,Math.max(0,Math.min(1,(el_-150-o.st)/TP)))))):1e9;let lim=back-R-22;
+    if(vm.length&&vStart===null){const inS=!pushers.length?el_>=CS:pushers.every(o=>{const p=pushAx(o,Math.max(0,Math.min(1,(el_-150-o.st)/TP)));return axF(p)>=Math.min(o.dB,CR+R)-2});if(inS)vStart=el_}
+    {const back=pushers.length?Math.min(...pushers.map(o=>axF(pushAx(o,Math.max(0,Math.min(1,(el_-150-o.st)/TP)))))):1e9;let lim=back-R-22;
       for(const o of vm){let t=vStart===null?0:Math.max(0,Math.min(1,(el_-vStart-o.dl)/(T*.8)));if(vm.length&&t<1)fin=false;t=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
         const vp=u=>{const tot=o.L[o.L.length-1],d=u*tot;let i=1;while(i<o.L.length-1&&o.L[i]<d)i++;const a=o.pts[i-1],b=o.pts[i],w=o.L[i]>o.L[i-1]?(d-o.L[i-1])/(o.L[i]-o.L[i-1]):0;return{x:a.x+(b.x-a.x)*w,y:a.y+(b.y-a.y)*w}};
         const ok=u=>{const q=vp(u);return !(stD(q,exS)<=40&&dC(q)>CR-10)||dC(q)<=lim};
