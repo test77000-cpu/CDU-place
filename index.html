@@ -135,9 +135,15 @@ body.pick #mis{position:static;transform:none;margin:12px auto;transition:none}#
   </div>
   <div class="row" style="margin-top:10px"><button type="button" class="pri" id="ga-ok">Valider et placer le lacrymogène</button></div>
 </div>
+<div class="sheet" id="disp2" role="dialog" aria-labelledby="d2-t">
+  <h2 id="d2-t">Groupe appui</h2>
+  <p>Vous n'avez pas encore choisi de tir de dispersion. Voulez-vous l'appliquer maintenant sur la foule ?</p>
+  <div class="row"><button type="button" class="pri" id="d2-tir">Tir de dispersion</button><button type="button" id="d2-pos">Déplacer le pion</button></div>
+</div>
 <div class="sheet" id="fini" role="dialog" aria-labelledby="fi-t">
   <h2 id="fi-t">Étape 2 : position finale</h2>
   <p>Touchez un pion, puis sa position une fois la foule dispersée. Sa position de déploiement reste marquée en pointillés. <b>Si un pion doit rester sur place, ne le touchez pas.</b> Quand c'est fini, touchez « Valider les positions finales ».</p>
+  <p id="fi-disp" hidden><b>Tir de dispersion :</b> vous ne l'avez pas encore choisi. Touchez le groupe appui pour l'appliquer.</p>
   <div class="row"><button type="button" class="pri" id="fi-ok">Compris, je déplace les pions</button></div>
 </div>
 <div class="sheet top" id="mis" role="dialog" aria-labelledby="mi-t">
@@ -553,7 +559,10 @@ function startDrag(e,id){if(done||mode)return;e.preventDefault();e.stopPropagati
 /* toucher un pion pour le sélectionner, puis toucher le plan pour l'y envoyer */
 function drawSel(){const g=$('selg');g.innerHTML='';if(sel&&state[sel]){const s=state[sel],q=phase==='fin'&&s.fin?s.fin:s;el('circle',{class:'todo',cx:q.x,cy:q.y,r:R+9,fill:'none',stroke:'#f5b800','stroke-width':6},g)}stepBar()}
 let splitCtx='map';
+/* 2ème temps : le groupe appui peut encore appliquer un tir de dispersion, seulement si aucun n'a été choisi au déploiement */
+const canDisp=()=>MOD===1&&!IDS.some(k=>(state[k].tirs||[]).some(t=>t.mode==='disp'));
 function tapPion(id){const s=state[id];
+  if(phase==='fin'&&base(id)==='GA'&&sel!==id&&canDisp()){sel=id;cur=id;drawSel();$('d2-t').textContent=Nom(id);show('disp2');return}
   /* module 2 : on peut séparer un peloton en deux groupes dès le départ, avant de tracer leurs itinéraires */
   if(MOD===2&&phase==='dep'&&!s.onMap&&id.length===2&&!s.askedSplit&&sel!==id){s.askedSplit=true;splitCtx='home';cur=id;$('sp-t').textContent='Séparer le '+nom(id)+' en deux Groupes ?';$('sp-no').textContent=id==='GA'?'Non, un seul groupe':'Non, un seul peloton';$('sp-p').textContent='Les deux Groupes partent de la colonne et vous tracez l\'itinéraire de chacun : ils peuvent prendre des routes différentes et recevoir des missions différentes.';show('split');return}
   if(MOD===2&&phase==='dep'&&!s.onMap&&!mode){sel=id;drawSel();openSheet(id);return}
@@ -578,7 +587,7 @@ const setDep=v=>{if(!rte)return;const {id,pts}=rte,s=state[id];s.route=s.onMap&&
 $('dp-sync').addEventListener('click',()=>setDep('sync'));$('dp-imm').addEventListener('click',()=>setDep('imm'));
 function moveTo(id,p){const s=state[id];sel=null;
   if(phase==='fin'&&s.esc){drawSel();log(id+' suit automatiquement le camion des pompiers.');return}
-  if(phase==='fin'){s.fin.x=Math.max(R,Math.min(600-R,p.x));s.fin.y=Math.max(R,Math.min(830-R,p.y));place(id);drawFin();drawSel();log(dist(s,s.fin)>8?id+' : position de fin indiquée.':id+' reste sur sa position.');return}
+  if(phase==='fin'){closeAll();s.fin.x=Math.max(R,Math.min(600-R,p.x));s.fin.y=Math.max(R,Math.min(830-R,p.y));place(id);drawFin();drawSel();log(dist(s,s.fin)>8?id+' : position de fin indiquée.':id+' reste sur sa position.');return}
   s.x=Math.max(R,Math.min(600-R,p.x));s.y=Math.max(R,Math.min(830-R,p.y));place(id);drawSel();
   if(dist(s,{x:HOME[id][0],y:HOME[id][1]})<24){[s.x,s.y]=HOME[id];place(id);s.onMap=false;clearM(s);s.route=null;s.dep=null;drawMission();log(Nom(id)+' revient sur son véhicule.');check();return}
   placed(id)}
@@ -613,7 +622,8 @@ svg.addEventListener('pointerup',e=>{const t=tapS;tapS=null;if(!t||t.pid!==e.poi
     if(pid&&state[pid]&&base(pid)!=='GA'&&dist(q,VEH.FPT)<=38){const s=state[pid];clearM(s);s.m='escorter';cur=pid;sel=null;drawSel();closeAll();flow();return}}
   if(!mode){if(sel){if(MOD===2&&phase==='dep')startRoute(sel,svgPt(e));else moveTo(sel,svgPt(e))}return}const p=svgPt(e);if(p.y>MH-4)return;
   if(mode.t==='route'){rte.pts.push(clampP(p));drawRoute();return}
-  if(mode.t==='gas'){const q=queue.shift();q.t.obj={x:Math.max(OR,Math.min(600-OR,p.x)),y:Math.max(OR,Math.min(MH-OR,p.y))};if(!q.t.seq)q.t.seq=++gasSeq;if(MOD===1)q.t.mode=dC(q.t.obj)<=CR+15?'disp':'axe';drawMission();
+  if(mode.t==='gas'){if(queue[0].t.foule&&dC(p)>CR+15){log('Le tir de dispersion se place sur la foule : touchez l\'attroupement.');return}
+    const q=queue.shift();delete q.t.foule;q.t.obj={x:Math.max(OR,Math.min(600-OR,p.x)),y:Math.max(OR,Math.min(MH-OR,p.y))};if(!q.t.seq)q.t.seq=++gasSeq;if(MOD===1)q.t.mode=dC(q.t.obj)<=CR+15?'disp':'axe';drawMission();
     if(queue.length){stepBar();return}mode=null;stepBar();cur=q.id;flow();return}});
 svg.addEventListener('pointerup',end);
 /* un geste de défilement annule le toucher en cours : ni sélection ni déplacement */
@@ -679,6 +689,8 @@ $('ga-ok').addEventListener('click',()=>{const s=state[cur],on=[...document.quer
   if(on.includes('disp'))s.tirs.push(od||{mode:'disp',obj:null});
   ['axe1','axe2','axe3'].filter(k=>on.includes(k)).forEach((k,j)=>s.tirs.push(oa[j]||{mode:'axe',obj:null}));
   flow()});
+$('d2-tir').addEventListener('click',()=>{const s=state[cur];if(!canDisp()){closeAll();return}sel=null;drawSel();const t={mode:'disp',obj:null,foule:true};s.tirs=[...(s.tirs||[]),t];placeGas(cur,[t])});
+$('d2-pos').addEventListener('click',()=>{closeAll();log(Nom(cur)+' sélectionné : touchez le plan à l\'endroit où il doit aller.')});
 $('sh-gas').addEventListener('click',()=>{const s=state[cur];if(s.tirs&&s.tirs.length)placeGas(cur,s.tirs)});
 const setSomm=v=>{const s=state[cur];s.somm=v;log(cur+(v?' : sommations faites.':' : usage de la force sans sommation.'));flow()};
 $('cd-rep').addEventListener('click',()=>{state[cur].cdt='rep';closeAll();flow()});$('cd-ret').addEventListener('click',()=>{state[cur].cdt='ret';closeAll();flow()});
@@ -699,7 +711,7 @@ function openSheet(id){cur=id;const s=state[id];
   $('sheet').classList.toggle('top',MOD===2);
   {const g=$('tuto-hl');g.innerHTML='';if(MOD===2&&base(id)!=='GA'&&phase==='dep'&&VEH.FPT)el('circle',{class:'todo',cx:VEH.FPT.x,cy:VEH.FPT.y,r:40,fill:'none',stroke:'#f5b800','stroke-width':5},g)}
   drawChoices();document.querySelectorAll('#choices button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===s.m));show('sheet')}
-const SHEETS=['tps','mis','cdt','dep','split','sheet','eff','ga','fini','somm','ask','result','tuto'];
+const SHEETS=['tps','mis','cdt','dep','split','sheet','eff','ga','disp2','fini','somm','ask','result','tuto'];
 /* une fenêtre qui s'ouvre est ramenée dans l'écran si besoin */
 const inView=el_=>setTimeout(()=>{const r=el_.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)el_.scrollIntoView({block:'nearest',behavior:'smooth'})},300);
 function show(id){closeAll();$(id).classList.add('on');$(id).querySelector('button')?.focus({preventScroll:true});if(id!=='result')inView($(id))}
@@ -711,7 +723,7 @@ const onMapF=f=>f&&f.y<MH-R/2;
 const nMoved=()=>IDS.filter(k=>state[k]&&state[k].fin&&dist(state[k],state[k].fin)>8).length;
 function stepBar(){const b=$('step');b.className='step'+(done?' ok':phase==='fin'?' fin':'');
   if(done)b.innerHTML='<b>Manœuvre validée.</b>';
-  else if(mode&&mode.t==='gas'){const q=queue[0];b.className='step fin';b.innerHTML='<b>Placer le lacrymogène de '+q.id+'.</b> Touchez le plan à l\'endroit de la zone de lacrymogène '+(q.k+1)+' sur '+q.n+(MOD===2?', sur une bande de casseurs ou là où elle passera.':true?', sur la foule ou au débouché d\'une rue. Les tirs partent dans l\'ordre où vous les placez.':q.t.mode==='axe'?', au débouché d\'une rue sur la place.':', sur la foule.')}
+  else if(mode&&mode.t==='gas'){const q=queue[0];b.className='step fin';b.innerHTML='<b>Placer le lacrymogène de '+q.id+'.</b> Touchez le plan à l\'endroit de la zone de lacrymogène '+(q.k+1)+' sur '+q.n+(q.t.foule?', sur la foule.':MOD===2?', sur une bande de casseurs ou là où elle passera.':true?', sur la foule ou au débouché d\'une rue. Les tirs partent dans l\'ordre où vous les placez.':q.t.mode==='axe'?', au débouché d\'une rue sur la place.':', sur la foule.')}
   else if(mode&&mode.t==='route'&&rte){b.className='step fin';b.innerHTML='<b>Itinéraire de '+rte.id+'.</b> Touchez les points de passage, en suivant les rues. Le dernier point est sa position. Puis « Terminer l\'itinéraire ».'}
   else if(sel&&state[sel])b.innerHTML='<b>'+Nom(sel)+' sélectionné.</b> Touchez sa destination'+(phase==='dep'&&state[sel].onMap?', ou touchez-le de nouveau pour sa mission ou pour le séparer.':'.');
   else if(phase==='dep')b.innerHTML=MOD===2?'<b>Étape 1 sur 2 · Déploiement.</b> Touchez un peloton, donnez-lui une mission, puis tracez son itinéraire.':'<b>Étape 1 sur 2 · Déploiement.</b> Touchez un peloton, puis sa position, et donnez-lui une mission.';
@@ -734,7 +746,7 @@ function drawFin(ghostP){const g=ghostP?$('corr'):$('fin');if(!ghostP)g.innerHTM
       el('circle',{r:R,fill:'#fff',stroke:col,'stroke-width':3,'stroke-dasharray':'5 3'},m);
       el('text',{'text-anchor':'middle',dy:1,'font-family':'Barlow Condensed,sans-serif','font-weight':700,'font-size':14,fill:col},m).textContent=id;
       el('text',{'text-anchor':'middle',dy:12,'font-family':'Barlow Condensed,sans-serif','font-weight':700,'font-size':9,fill:col},m).textContent='FIN'}}}
-const toFin=()=>{if(!ready()||done)return;closeAll();setPhase('fin');show('fini');log('Étape 2 : touchez chaque pion, puis sa position finale.')};
+const toFin=()=>{if(!ready()||done)return;closeAll();setPhase('fin');$('fi-disp').hidden=!canDisp();show('fini');log('Étape 2 : touchez chaque pion, puis sa position finale.')};
 $('yes').addEventListener('click',toFin);$('fi-ok').addEventListener('click',()=>{closeAll()});$('validate').addEventListener('click',()=>phase==='fin'?score():toFin());
 $('back').addEventListener('click',()=>{if(done)return;setPhase('dep');log('Retour au déploiement : les positions de fin sont conservées.')});
 $('no').addEventListener('click',()=>{closeAll();log('Ajustez la manœuvre puis touchez « Valider la manœuvre ».')});
