@@ -60,9 +60,9 @@ details ul{margin:6px 0 0;padding-left:20px}details li{margin-bottom:4px}
 .sheet{border:6px solid #1d3a8a}#tuto .row{flex-wrap:nowrap}#tuto.first #tu-skip{order:2}#tuto.first p,#tps p,#ask-tp{font-size:20px;line-height:1.35}#tuto .row button{flex:1 1 0;padding:0 8px}
 /* écran de départ : seule la fenêtre de choix de mission est visible */
 body.pick header,body.pick #step,body.pick .bar,body.pick #log,body.pick details,body.pick #map,body.pick #result{display:none!important}
-body.pick .board{background:none;box-shadow:none;overflow:visible;min-height:calc(100vh - 24px);display:flex;align-items:center;justify-content:center}
-body.pick #mis{position:static;transform:none;margin:12px auto;transition:none}#mis .row{flex-direction:column}#mis .row button{flex:none;min-height:64px;text-align:left;padding:10px 14px;display:block}#mis .row button small{display:block;font-weight:400;font-size:16px;opacity:.85;margin-top:4px}
-#mis{width:min(94%,560px)}#mis h2{font-size:32px}#mis p{font-size:19px;line-height:1.35}#mis .row button{font-size:21px;line-height:1.2;min-height:76px;padding:12px 16px}
+body.pick .board{background:none;box-shadow:none;overflow:visible;min-height:calc(100vh - 24px);display:flex;flex-direction:column;align-items:center;justify-content:center}
+body.pick #mis{position:static;transform:none;margin:12px auto;flex:none;max-height:none;transition:none}#mis .row{flex-direction:column}#mis .row button{flex:none;min-height:64px;text-align:left;padding:10px 14px;display:block}#mis .row button small{display:block;font-weight:400;font-size:16px;opacity:.85;margin-top:4px}
+#ver{display:none}body.pick #ver{display:block;margin:0 auto 16px;text-align:center;font-size:17px;color:var(--muted)}#mis{width:min(94%,560px)}#mis h2{font-size:32px}#mis p{font-size:19px;line-height:1.35}#mis .row button{font-size:21px;line-height:1.2;min-height:76px;padding:12px 16px}
 @keyframes fl{0%,100%{transform:scale(1)}50%{transform:scale(1.18,.88)}}.flame{transform-box:fill-box;transform-origin:50% 100%;animation:fl .45s ease-in-out infinite}
 @keyframes pulse{0%,100%{opacity:.95}50%{opacity:.15}}.todo{animation:pulse 1.1s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.sheet{transition:none}.todo,.flame{animation:none}}
@@ -152,6 +152,7 @@ body.pick #mis{position:static;transform:none;margin:12px auto;transition:none}#
   <div class="row"><button type="button" class="pri" data-mod="1">Disperser une place</button>
   <button type="button" class="pri" data-mod="2">Protéger les pompiers pendant les violences urbaines</button></div>
 </div>
+<p id="ver">Version 1.1 – 22 décembre 2026</p>
 <div class="sheet" id="cdt" role="dialog" aria-labelledby="cd-t">
   <h2 id="cd-t">Conduite à tenir</h2>
   <p>Si le pion rencontre des casseurs pendant son trajet, que doit-il faire ?</p>
