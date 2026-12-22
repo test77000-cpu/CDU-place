@@ -47,7 +47,7 @@ button:focus-visible{outline:3px solid #3b6fe0;outline-offset:2px}
 blockquote{margin:0 0 10px;padding:8px 10px;border-left:3px solid var(--red);font-size:14px;background:color-mix(in srgb,var(--red) 7%,transparent)}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1 1 150px}
 .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
-button.sm{min-height:36px;padding:0 10px;font-size:14px}.mini #res-body{display:none}.faded{opacity:.18}#sheet .row button,#ga .row button{flex:1 1 140px}.lock{pointer-events:none;opacity:.45}.res .grp span{display:block}.res .grp small{display:block;color:var(--muted);font-size:13px;line-height:1.35;margin-top:2px}
+button.sm{min-height:36px;padding:0 10px;font-size:14px}.mini #res-body{display:none}.faded{opacity:.18}#sheet .row button,#ga .row button{flex:1 1 140px}.lock{pointer-events:none;opacity:.45}#mission.lock{opacity:1}#mission.lock>:not([data-ms]),#mission.lock>[data-ms]>:not(.dsp){opacity:.45}.res .grp span{display:block}.res .grp small{display:block;color:var(--muted);font-size:13px;line-height:1.35;margin-top:2px}
 .res{list-style:none;margin:0 0 10px;padding:0;font-size:15px}
 .res li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
 .res li span{flex:1 1 auto;min-width:0}.res li>b{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -179,7 +179,7 @@ body.pick #mis{position:static;transform:none;margin:12px auto;flex:none;max-hei
   <div class="row"><button type="button" class="pri" data-mod="1">Disperser une place</button>
   <button type="button" class="pri" data-mod="2">Protéger les pompiers pendant les violences urbaines</button></div>
 </div>
-<p id="ver">Version 2.0 – 22 décembre 2026</p>
+<p id="ver">Version 2.1 – 22 décembre 2026</p>
 <div class="sheet" id="cdt" role="dialog" aria-labelledby="cd-t">
   <h2 id="cd-t">Conduite à tenir</h2>
   <p>Si le pion rencontre des casseurs pendant son trajet, que doit-il faire ?</p>
@@ -803,19 +803,23 @@ function drawMission(){const m=$('mission');m.innerHTML='';RK=tirRank();
   if(MOD===2)for(const id of IDS){const s=state[id];if(!s||!s.onMap||!s.route||s.route.length<2)continue;const c=s.dep==='imm'?'#b35a00':'#1d3a8a';
     el('path',{d:'M'+s.route.map(p=>p.x.toFixed(1)+' '+p.y.toFixed(1)).join('L'),fill:'none',stroke:c,'stroke-width':3,'stroke-dasharray':'2 6','stroke-linecap':'round','stroke-linejoin':'round',opacity:.75},m);
     const q=pathAt(s.route,pathLen(s.route)*.5);el('text',{x:q.x,y:q.y-6,'text-anchor':'middle','font-family':'Barlow Condensed,sans-serif','font-weight':700,'font-size':11,fill:c,stroke:'#fff','stroke-width':3,'paint-order':'stroke'},m).textContent=id+(s.dep==='imm'?' · départ immédiat':' · top départ')}drawExit(m,exitSt);for(const id of IDS){const s=state[id];if(s&&s.m&&s.onMap)drawOne(el('g',{'data-ms':id},m),s,id,false,exitSt)}}
-function drawGas(m0,s,id,t,ghost,k){if(!t.obj)return;const o=t.obj,mx=(s.x+o.x)/2,my=(s.y+o.y)/2-Math.max(30,dist(s,o)*.35),m=el('g',{class:'gz','data-t':RK.get(t)||1},m0);
-  el('path',{d:`M${s.x} ${s.y-R}Q${mx} ${my} ${o.x} ${o.y-12}`,fill:'none',stroke:GAS,'stroke-width':2.5,'stroke-dasharray':'5 4','marker-end':'url(#ah)'},m);
+function drawGas(m0,s,id,t,ghost,k){if(!t.obj)return;const o=t.obj,mx=(s.x+o.x)/2,my=(s.y+o.y)/2-Math.max(30,dist(s,o)*.35),dsp=MOD===1&&!done&&!ghost&&t.mode==='disp',m=el('g',{class:dsp?'gz dsp':'gz','data-t':RK.get(t)||1,...(MOD===1&&t.mode==='disp'?{'data-d':1}:{})},m0);
+  el('path',{d:`M${s.x} ${s.y-R}Q${mx} ${my} ${o.x} ${o.y-12}`,fill:'none',stroke:dsp?'#1f2a14':GAS,'stroke-width':dsp?4:2.5,'stroke-dasharray':dsp?'9 5':'5 4','marker-end':'url(#ah)'},m);
   const g=el('g',{transform:`translate(${o.x} ${o.y})`},m);if(!ghost)g.setAttribute('class','pion');
   el('circle',{r:44,fill:'transparent'},g);
   /* nuage de lacrymogène à la manière du « Simulateur gendarmes mobiles » : une vingtaine de bouffées douces, blanc cassé, qui s'étalent et dérivent */
-  const pf=el('g',{class:'puff'},g),rr=rng(Math.round(o.x*7+o.y*13)),P=[];
-  for(let i=0;i<20;i++){const a=rr()*6.283,d=Math.sqrt(rr())*22;P.push([Math.cos(a)*d,Math.sin(a)*d*.8,15+rr()*13,rr()])}
+  /* tir de dispersion : nuage plus grand et plus dense, cerclé, avec une étiquette, pour ressortir sur la foule */
+  const pf=el('g',{class:'puff'},g),K=dsp?1.45:1,rr=rng(Math.round(o.x*7+o.y*13)),P=[];
+  for(let i=0;i<20;i++){const a=rr()*6.283,d=Math.sqrt(rr())*22;P.push([Math.cos(a)*d*K,Math.sin(a)*d*.8*K,(15+rr()*13)*K,rr()])}
   P.forEach(([x,y,r])=>el('circle',{cx:(x+3).toFixed(1),cy:(y+4.5).toFixed(1),r:(r*1.18).toFixed(1),fill:'url(#smk2)'},pf));
   P.forEach(([x,y,r,v])=>el('circle',{class:'pb','data-v':v.toFixed(3),cx:x.toFixed(1),cy:y.toFixed(1),r:r.toFixed(1),fill:'url(#smk)'},pf));
   el('circle',{class:'nade',r:3.2,fill:'#3d4a2e',stroke:'#fff','stroke-width':1,style:'display:none'},m);
   el('circle',{class:'spark',r:9,fill:'#ffd27a',opacity:.9,style:'display:none',cx:o.x,cy:o.y},m);
-  el('text',{y:4,'text-anchor':'middle','font-family':'Barlow Condensed,sans-serif','font-weight':700,'font-size':9,fill:'#3f4a30'},g).textContent='LACRYMOGÈNE '+id;
-  if(RK.get(t))el('text',{y:16,'text-anchor':'middle','font-family':'Barlow Condensed,sans-serif','font-weight':700,'font-size':10,fill:'#fff',stroke:'#3f4a30','stroke-width':3,'paint-order':'stroke'},g).textContent='TIR N° '+RK.get(t);
+  if(dsp){el('circle',{r:50,fill:'none',stroke:'#fff','stroke-width':8},g);el('circle',{r:50,fill:'none',stroke:'#1f2a14','stroke-width':4,'stroke-dasharray':'10 6'},g);
+    const dy=Math.min(0,MH-70-o.y);el('rect',{x:-72,y:-13+dy,width:144,height:26,rx:6,fill:'#1f2a14',stroke:'#fff','stroke-width':2},g);
+    el('text',{y:6+dy,'text-anchor':'middle','font-family':'Barlow Condensed,sans-serif','font-weight':700,'font-size':18,fill:'#fff'},g).textContent='TIR DE DISPERSION'}
+  else{el('text',{y:4,'text-anchor':'middle','font-family':'Barlow Condensed,sans-serif','font-weight':700,'font-size':9,fill:'#3f4a30'},g).textContent='LACRYMOGÈNE '+id;
+    if(RK.get(t))el('text',{y:16,'text-anchor':'middle','font-family':'Barlow Condensed,sans-serif','font-weight':700,'font-size':10,fill:'#fff',stroke:'#3f4a30','stroke-width':3,'paint-order':'stroke'},g).textContent='TIR N° '+RK.get(t);}
   if(!ghost)g.addEventListener('pointerdown',e=>{if(mode||sel)return;cur=id;placeGas(id,[t]);e.stopPropagation()})}
 let LB=[],RK=new Map();
 function drawOne(m,s,id,ghost,ex){
@@ -988,8 +992,10 @@ function gzShow(el_,T){const gs=[...document.querySelectorAll('#mission .gz')];
     if(sp){const u=(el_-tl)/180;if(u>=0&&u<1){sp.style.display='';sp.setAttribute('r',(6+14*u).toFixed(1));sp.setAttribute('opacity',(.9*(1-u)).toFixed(2))}else sp.style.display='none'}
     if(pf){pf.style.display=el_<tl?'none':'';const sc=.15+.95*(1-Math.pow(1-p,2));pf.setAttribute('transform',`rotate(${(el_*.004).toFixed(2)}) scale(${sc.toFixed(3)})`);
       pf.querySelectorAll('.pb').forEach(c=>{const w=+c.dataset.v;c.setAttribute('transform',`translate(${(Math.sin(el_*.0016+w*6)*3).toFixed(2)} ${(Math.cos(el_*.0013+w*5)*2).toFixed(2)})`)})}
-    lab.forEach(x=>x.style.opacity=el_<tl?0:1)})}
-const gzReset=()=>document.querySelectorAll('#mission .gz').forEach(g=>{const pf=g.querySelector('.puff'),p=g.querySelector('path');if(pf){pf.removeAttribute('transform');pf.style.display=''}if(p)p.style.opacity='';g.querySelectorAll('.nade,.spark').forEach(x=>x.style.display='none');g.querySelectorAll('text').forEach(x=>x.style.opacity='')});
+    /* le nuage du tir de dispersion se dissipe à la fin, pour laisser voir la place */
+    const fd=g.dataset.d?1-.8*Math.max(0,Math.min(1,(el_-tl-T*.45)/600)):1;if(pf)pf.style.opacity=fd;
+    lab.forEach(x=>x.style.opacity=el_<tl?0:g.dataset.d?Math.max(0,(fd-.2)/.8):1)})}
+const gzReset=()=>document.querySelectorAll('#mission .gz').forEach(g=>{const pf=g.querySelector('.puff'),p=g.querySelector('path');if(pf){pf.removeAttribute('transform');pf.style.display=''}if(p)p.style.opacity='';g.querySelectorAll('.nade,.spark').forEach(x=>x.style.display='none');if(!g.dataset.d)g.querySelectorAll('text').forEach(x=>x.style.opacity='')});
 function crowdStart(P){let cs=null;KS(P).forEach(k=>{if(P[k].onMap===false)return;(P[k].tirs||[]).forEach(t=>{if(!t.obj||!RK.get(t))return;if(t.mode==='disp'||dC(t.obj)<=CR+10)cs=Math.min(cs??1e9,(RK.get(t)-1)*GI+FL)})});
   const pushed=KS(P).some(k=>P[k].m==='disperser'&&P[k].onMap!==false);return cs===null?0:pushed?Math.min(cs,0):cs}
 function animCrowd(P,cb){if(MOD===2){const m=anim2(P,cb);log(m);return m}const CS=crowdStart(P),fl=crowdFlow(P),S=town.streets,dots=[...document.querySelectorAll('#crowd .pax')],r=rng(level*977+13);
@@ -1369,7 +1375,7 @@ function fillResult(){
   $('res-lab').textContent='Points gagnés';$('res-tot').textContent='+'+pts}
 $('toggle').addEventListener('click',()=>{view=view==='corr'?'bilan':'corr';const mi=view==='corr';$('result').classList.toggle('mini',mi);$('mini').textContent=mi?'Agrandir':'Réduire';$('mini').setAttribute('aria-expanded',!mi);fillResult();log(animCrowd(view==='corr'?corr:plan()))});
 $('mini').addEventListener('click',()=>{const m=$('result').classList.toggle('mini');$('mini').textContent=m?'Agrandir':'Réduire';$('mini').setAttribute('aria-expanded',!m)});
-function score(){if(!ready()||done||phase!=='fin')return;closeAll();done=true;$('mission').classList.remove('lock');sel=null;$('selg').innerHTML='';drawFin();$('fin').classList.add('lock');stepBar();
+function score(){if(!ready()||done||phase!=='fin')return;closeAll();done=true;drawMission();$('mission').classList.remove('lock');sel=null;$('selg').innerHTML='';drawFin();$('fin').classList.add('lock');stepBar();
   myL=MOD===2?evalPlan2(plan()):evalPlan(plan());const pts=Math.max(0,sum(myL));total+=pts;
   view='bilan';fillResult();$('result').classList.remove('mini');$('mini').textContent='Réduire';
   const lv0=level;let first=true;
