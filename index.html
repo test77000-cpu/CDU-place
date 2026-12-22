@@ -179,7 +179,7 @@ body.pick #mis{position:static;transform:none;margin:12px auto;flex:none;max-hei
   <div class="row"><button type="button" class="pri" data-mod="1">Disperser une place</button>
   <button type="button" class="pri" data-mod="2">Protéger les pompiers pendant les violences urbaines</button></div>
 </div>
-<p id="ver">Version 1.9 – 22 décembre 2026</p>
+<p id="ver">Version 2.0 – 22 décembre 2026</p>
 <div class="sheet" id="cdt" role="dialog" aria-labelledby="cd-t">
   <h2 id="cd-t">Conduite à tenir</h2>
   <p>Si le pion rencontre des casseurs pendant son trajet, que doit-il faire ?</p>
@@ -601,7 +601,7 @@ const offCrowd=o=>{const L=dist(o,C)||1,ux=(o.x-C.x)/L,uy=(o.y-C.y)/L;for(let i=
 /* 2ème temps : le groupe appui peut appliquer un tir de dispersion (un seul) */
 const canDisp=()=>MOD===1&&!IDS.some(k=>(state[k].tirs||[]).some(t=>t.mode==='disp'));
 function tapPion(id){const s=state[id];
-  if(phase==='fin'&&base(id)==='GA'&&sel!==id&&canDisp()){sel=id;cur=id;drawSel();$('d2-t').textContent=Nom(id);show('disp2');return}
+  if(phase==='fin'&&base(id)==='GA'&&sel!==id&&canDisp()){sel=id;cur=id;drawSel();autoD=false;$('d2-t').textContent=Nom(id);$('d2-pos').textContent='Déplacer le pion';show('disp2');return}
   /* module 2 : on peut séparer un peloton en deux groupes dès le départ, avant de tracer leurs itinéraires */
   if(MOD===2&&phase==='dep'&&!s.onMap&&id.length===2&&!s.askedSplit&&sel!==id){s.askedSplit=true;splitCtx='home';cur=id;$('sp-t').textContent='Séparer le '+nom(id)+' en deux Groupes ?';$('sp-no').textContent=id==='GA'?'Non, un seul groupe':'Non, un seul peloton';$('sp-p').textContent='Les deux Groupes partent de la colonne et vous tracez l\'itinéraire de chacun : ils peuvent prendre des routes différentes et recevoir des missions différentes.';show('split');return}
   if(MOD===2&&phase==='dep'&&!s.onMap&&!mode){sel=id;drawSel();openSheet(id);return}
@@ -664,7 +664,7 @@ svg.addEventListener('pointerup',e=>{const t=tapS;tapS=null;if(!t||t.pid!==e.poi
   if(mode.t==='gas'){if(queue[0].t.foule&&dC(p)>CR+15){log('Le tir de dispersion se place sur la foule : touchez l\'attroupement.');return}
     if(T1()&&dC(p)<=CR+15){log(NOFOULE);return}
     const q=queue.shift(),fl2=!T1()&&dC(p)<=CR+15;delete q.t.foule;q.t.obj={x:Math.max(OR,Math.min(600-OR,p.x)),y:Math.max(OR,Math.min(MH-OR,p.y))};if(!q.t.seq)q.t.seq=++gasSeq;if(MOD===1)q.t.mode=fl2?'disp':'axe';if(T1())offCrowd(q.t.obj);drawMission();
-    if(queue.length){stepBar();return}mode=null;stepBar();cur=q.id;flow();return}});
+    if(queue.length){stepBar();return}mode=null;stepBar();cur=q.id;flow();if(autoD)showFini();return}});
 svg.addEventListener('pointerup',end);
 /* un geste de défilement annule le toucher en cours : ni sélection ni déplacement */
 svg.addEventListener('pointercancel',e=>{tapS=null;if(!drag||e.pointerId!==drag.pid)return;if(drag.moved||drag.t!==undefined)end(e);else{state[drag.id].g.classList.remove('drag');drag=null}});
@@ -730,7 +730,7 @@ $('ga-ok').addEventListener('click',()=>{const s=state[cur],on=[...document.quer
   ['axe1','axe2','axe3'].filter(k=>on.includes(k)).forEach((k,j)=>s.tirs.push(oa[j]||{mode:'axe',obj:null}));
   flow()});
 $('d2-tir').addEventListener('click',()=>{const s=state[cur];if(!canDisp()){closeAll();return}sel=null;drawSel();const t={mode:'disp',obj:null,foule:true};s.tirs=[...(s.tirs||[]),t];placeGas(cur,[t])});
-$('d2-pos').addEventListener('click',()=>{closeAll();log(Nom(cur)+' sélectionné : touchez le plan à l\'endroit où il doit aller.')});
+$('d2-pos').addEventListener('click',()=>{if(autoD){showFini();return}closeAll();log(Nom(cur)+' sélectionné : touchez le plan à l\'endroit où il doit aller.')});
 $('sh-gas').addEventListener('click',()=>{const s=state[cur];if(s.tirs&&s.tirs.length)placeGas(cur,s.tirs)});
 const setSomm=v=>{const s=state[cur];s.somm=v;log(cur+(v?' : sommations faites.':' : usage de la force sans sommation.'));flow()};
 $('cd-rep').addEventListener('click',()=>{state[cur].cdt='rep';closeAll();flow()});$('cd-ret').addEventListener('click',()=>{state[cur].cdt='ret';closeAll();flow()});
@@ -783,7 +783,12 @@ function drawFin(ghostP){const g=ghostP?$('corr'):$('fin');if(!ghostP)g.innerHTM
       el('circle',{r:R,fill:'#fff',stroke:col,'stroke-width':3,'stroke-dasharray':'5 3'},m);
       el('text',{'text-anchor':'middle',dy:1,'font-family':'Barlow Condensed,sans-serif','font-weight':700,'font-size':14,fill:col},m).textContent=id;
       el('text',{'text-anchor':'middle',dy:12,'font-family':'Barlow Condensed,sans-serif','font-weight':700,'font-size':9,fill:col},m).textContent='FIN'}}}
-const toFin=()=>{if(!ready()||done)return;closeAll();setPhase('fin');$('fi-disp').hidden=!canDisp();show('fini');log('Étape 2 : touchez chaque pion, puis sa position finale.')};
+const toFin=()=>{if(!ready()||done)return;closeAll();setPhase('fin');
+  /* le tir de dispersion est proposé d'emblée ; les positions finales viennent ensuite. Groupe appui séparé : celui qui est à portée (50 à 200 m) */
+  const ga=IDS.filter(k=>base(k)==='GA'),g=ga.find(k=>{const d=dist(state[k],C);return d>=50&&d<=200})||ga[0];
+  if(g&&canDisp()){autoD=true;cur=g;$('d2-t').textContent='Tir de dispersion';$('d2-pos').textContent='Pas maintenant';show('disp2')}else showFini()};
+let autoD=false;
+function showFini(){autoD=false;$('fi-disp').hidden=!canDisp();show('fini');log('Étape 2 : touchez chaque pion, puis sa position finale.')}
 $('yes').addEventListener('click',toFin);$('fi-ok').addEventListener('click',()=>{closeAll()});$('validate').addEventListener('click',()=>phase==='fin'?score():toFin());
 $('no').addEventListener('click',()=>{closeAll();log('Ajustez la manœuvre puis touchez « Passer au 2ème temps ».')});
 

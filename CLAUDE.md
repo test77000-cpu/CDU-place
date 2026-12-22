@@ -12,7 +12,7 @@ Jeu pédagogique de maintien de l'ordre pour la gendarmerie mobile. **Un seul fi
 - Pour tester de l'intérieur, faire une **copie de test** : insérer `window.__ev=c=>eval(c);` juste avant le `}` final du script, puis `page.evaluate("c=>window.__ev(c)", "...")`. Ne jamais livrer cette copie.
 - Faire un commit git après chaque modification validée.
 - **Mettre toujours en ligne** après chaque modification testée (push sur `main`), sans redemander l'accord : consigne permanente de l'utilisateur. Vérifier ensuite que le site sert bien le nouveau fichier.
-- Après chaque modification, **terminer toujours le message par le numéro de version et le lien vers le jeu** : https://test77000-cpu.github.io/CDU-place/. Version actuelle du jeu : **1.9** ; à chaque modification, ajouter 0.1 et mettre à jour ce numéro ici, ainsi que le numéro et la date affichés sous le cadre d'accueil (`#ver` dans `index.html`).
+- Après chaque modification, **terminer toujours le message par le numéro de version et le lien vers le jeu** : https://test77000-cpu.github.io/CDU-place/. Version actuelle du jeu : **2.0** ; à chaque modification, ajouter 0.1 et mettre à jour ce numéro ici, ainsi que le numéro et la date affichés sous le cadre d'accueil (`#ver` dans `index.html`).
 
 ## Publication (hors Claude Code)
 
@@ -46,7 +46,7 @@ Les deux fichiers doivent rester identiques (même sha256) à `index.html` de ce
 
 - Pelotons (`missFor()`) : `proteger` = **Défendre un site**, `barrer` = **Défendre une intersection**, `couvrir`, `interpeller` ; en MOD 2 en plus `escorter` = **Escorter**.
 - Les clés `disperser` et `appuyer` existent encore dans `MISSIONS` mais ne sont plus proposées.
-- Groupe appui (GA), fenêtre `#ga` : **Tir de dispersion**, **Tir d'interdiction 1, 2, 3**. En MOD 1, le **tir de dispersion n'est possible qu'au 2e temps** (toucher le GA, fenêtre `#disp2`) ; au 1er temps, aucun tir sur la foule (`T1`, `offCrowd`) et le GA peut être validé sans tir. L'ordre des tirs est l'ordre de placement sur le plan (`t.seq`, « TIR N° k »), salves espacées (`GI=900`). Nuages : bouffées blanc cassé qui grandissent, grenade et flash.
+- Groupe appui (GA), fenêtre `#ga` : **Tir de dispersion**, **Tir d'interdiction 1, 2, 3**. En MOD 1, le **tir de dispersion n'est possible qu'au 2e temps** (fenêtre `#disp2`, proposée d'emblée au passage au 2e temps, avant `#fini` ; sinon en touchant le GA) ; au 1er temps, aucun tir sur la foule (`T1`, `offCrowd`) et le GA peut être validé sans tir. L'ordre des tirs est l'ordre de placement sur le plan (`t.seq`, « TIR N° k »), salves espacées (`GI=900`). Nuages : bouffées blanc cassé qui grandissent, grenade et flash.
 
 ### MOD 1 : Disperser une place
 
