@@ -12,7 +12,7 @@ Jeu pédagogique de maintien de l'ordre pour la gendarmerie mobile. **Un seul fi
 - Pour tester de l'intérieur, faire une **copie de test** : insérer `window.__ev=c=>eval(c);` juste avant le `}` final du script, puis `page.evaluate("c=>window.__ev(c)", "...")`. Ne jamais livrer cette copie.
 - Faire un commit git après chaque modification validée.
 - **Mettre toujours en ligne** après chaque modification testée (push sur `main`), sans redemander l'accord : consigne permanente de l'utilisateur. Vérifier ensuite que le site sert bien le nouveau fichier.
-- Après chaque modification, **terminer toujours le message par le numéro de version et le lien vers le jeu** : https://test77000-cpu.github.io/CDU-place/. Version actuelle du jeu : **2.1** ; à chaque modification, ajouter 0.1 et mettre à jour ce numéro ici, ainsi que le numéro et la date affichés sous le cadre d'accueil (`#ver` dans `index.html`).
+- Après chaque modification, **terminer toujours le message par le numéro de version et le lien vers le jeu** : https://test77000-cpu.github.io/CDU-place/. Version actuelle du jeu : **2.2** ; à chaque modification, ajouter 0.1 et mettre à jour ce numéro ici, ainsi que le numéro et la date affichés sous le cadre d'accueil (`#ver` dans `index.html`).
 
 ## Publication (hors Claude Code)
 
@@ -40,7 +40,7 @@ Les deux fichiers doivent rester identiques (même sha256) à `index.html` de ce
 
 - Écran de départ : seule la fenêtre `#mis`. Variable `MOD` : **1 = Disperser une place**, **2 = Protéger les pompiers**.
 - Pions : `P2, P3, PI, GA, P4` (`BASE`), séparables en groupes `X-1` / `X-2` (`base(id)` donne le peloton).
-- Étape 1 déploiement, étape 2 positions finales, puis cinématique en boucle (2× plus lente) jusqu'à « Niveau suivant ».
+- Étape 1 déploiement, étape 2 positions finales, puis cinématique en boucle (2× plus lente) jusqu'à « Place suivante » (MOD 1) ou « Niveau suivant » (MOD 2).
 
 ### Missions
 

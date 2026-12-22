@@ -179,7 +179,7 @@ body.pick #mis{position:static;transform:none;margin:12px auto;flex:none;max-hei
   <div class="row"><button type="button" class="pri" data-mod="1">Disperser une place</button>
   <button type="button" class="pri" data-mod="2">Protéger les pompiers pendant les violences urbaines</button></div>
 </div>
-<p id="ver">Version 2.1 – 22 décembre 2026</p>
+<p id="ver">Version 2.2 – 22 décembre 2026</p>
 <div class="sheet" id="cdt" role="dialog" aria-labelledby="cd-t">
   <h2 id="cd-t">Conduite à tenir</h2>
   <p>Si le pion rencontre des casseurs pendant son trajet, que doit-il faire ?</p>
@@ -1439,7 +1439,7 @@ $('tu-next').addEventListener('click',()=>{tk<TUTO.length-1?tutoShow(tuStep(tk+1
 $('tu-prev').addEventListener('click',()=>{if(tk>1)tutoShow(tuStep(tk-1,-1))});
 $('tu-skip').addEventListener('click',tutoEnd);
 $('tutoBtn').addEventListener('click',()=>{if(done||phase!=='dep'||(mode&&mode.t!=='tuto'))return;tutoShow(1)});
-function setNames(){$('skipT').textContent=MOD===2?'Quartier suivant':'Place suivante';document.title=GAME+' · '+NAMES[MOD]}
+function setNames(){$('skipT').textContent=MOD===2?'Quartier suivant':'Place suivante';$('next').textContent=MOD===2?'Niveau suivant':'Place suivante';document.title=GAME+' · '+NAMES[MOD]}
 function showMis(){document.body.classList.add('pick');tk=-1;$('tuto-hl').innerHTML='';SHEETS.forEach(i=>$(i).classList.remove('on'));$('mis').classList.add('on');mode={t:'mis'};inView($('mis'));$('mis').querySelector('button').focus({preventScroll:true})}
 $('mis').addEventListener('click',e=>{const b=e.target.closest('button[data-mod]');if(!b)return;
   MOD=+b.dataset.mod;ORDER.length=0;level=1;total=0;$('mis').classList.remove('on');document.body.classList.remove('pick');mode=null;setNames();startLevel();tutoShow(0)});
