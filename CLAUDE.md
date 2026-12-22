@@ -12,7 +12,7 @@ Jeu pédagogique de maintien de l'ordre pour la gendarmerie mobile. **Un seul fi
 - Pour tester de l'intérieur, faire une **copie de test** : insérer `window.__ev=c=>eval(c);` juste avant le `}` final du script, puis `page.evaluate("c=>window.__ev(c)", "...")`. Ne jamais livrer cette copie.
 - Faire un commit git après chaque modification validée.
 - **Mettre toujours en ligne** après chaque modification testée (push sur `main`), sans redemander l'accord : consigne permanente de l'utilisateur. Vérifier ensuite que le site sert bien le nouveau fichier.
-- Après chaque modification, **terminer toujours le message par le numéro de version et le lien vers le jeu** : https://test77000-cpu.github.io/CDU-place/. Version actuelle du jeu : **1.7** ; à chaque modification, ajouter 0.1 et mettre à jour ce numéro ici, ainsi que le numéro et la date affichés sous le cadre d'accueil (`#ver` dans `index.html`).
+- Après chaque modification, **terminer toujours le message par le numéro de version et le lien vers le jeu** : https://test77000-cpu.github.io/CDU-place/. Version actuelle du jeu : **1.8** ; à chaque modification, ajouter 0.1 et mettre à jour ce numéro ici, ainsi que le numéro et la date affichés sous le cadre d'accueil (`#ver` dans `index.html`).
 
 ## Publication (hors Claude Code)
 
@@ -66,7 +66,7 @@ Les deux fichiers doivent rester identiques (même sha256) à `index.html` de ce
   4. ils repoussent ensemble ceux qui restent, puis entrent **en file** dans la rue, le plus loin en tête, chacun derrière le précédent ;
   5. **aucun croisement** de pions.
 - **Véhicules** : ils ne suivent que lorsque tous les pions sont entrés dans la rue de dégagement, toujours derrière le dernier pion. Les pions sont toujours derrière les manifestants.
-- **Black blocks** : seuls le PI ou un groupe du PI en « Interpeller » peuvent les interpeller. Sinon ils restent sur la place et agressent les pions qui y sont restés. Une fois la foule partie : place vide s'ils sont interpellés, sinon il ne reste que leurs croix noires. **Aucune croix rouge** de blessés (les blessés sont dits dans le bilan).
+- **Black blocks** : seuls le PI ou un groupe du PI en « Interpeller » peuvent les interpeller. Sinon ils restent sur la place et agressent les pions qui y sont restés. Une fois la foule partie : place vide s'ils sont interpellés, sinon il ne reste que leurs croix noires. Le mot « Attroupement » (`#attr`) disparaît avec les derniers manifestants. **Aucune croix rouge** de blessés (les blessés sont dits dans le bilan).
 
 ### MOD 2 : Protéger les pompiers
 

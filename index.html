@@ -179,7 +179,7 @@ body.pick #mis{position:static;transform:none;margin:12px auto;flex:none;max-hei
   <div class="row"><button type="button" class="pri" data-mod="1">Disperser une place</button>
   <button type="button" class="pri" data-mod="2">Protéger les pompiers pendant les violences urbaines</button></div>
 </div>
-<p id="ver">Version 1.7 – 22 décembre 2026</p>
+<p id="ver">Version 1.8 – 22 décembre 2026</p>
 <div class="sheet" id="cdt" role="dialog" aria-labelledby="cd-t">
   <h2 id="cd-t">Conduite à tenir</h2>
   <p>Si le pion rencontre des casseurs pendant son trajet, que doit-il faire ?</p>
@@ -573,7 +573,7 @@ function drawTown(){
   el('path',{id:'zone',d:polyD(town.cz),fill:MOD===2?'#c8312a':'#f39c3d','fill-opacity':.16,stroke:'#e07b1a','stroke-width':1.5,'stroke-dasharray':'4 3'},G);
   town.crowd.forEach(([x,y])=>el('circle',{class:'pax',cx:x,cy:y,r:MOD===2?3:2.1,fill:MOD===2?'#5b1d14':'#e07b1a'},G));
   town.cas.forEach(c=>{const g=el('g',{class:'cas'},G);el('circle',{cx:c.x,cy:c.y,r:9.5,fill:'#fff',stroke:'#000','stroke-width':2.6},g);el('path',{d:`M${c.x-4.5} ${c.y-4.5}l9 9M${c.x+4.5} ${c.y-4.5}l-9 9`,stroke:'#000','stroke-width':3.2},g)});
-  el('text',{x:CX,y:town.bb[3]+16,'text-anchor':'middle','font-family':'Barlow Condensed,sans-serif','font-weight':700,'font-size':14,fill:'#b35a00',stroke:'#fff','stroke-width':3.5,'paint-order':'stroke'},G).textContent=MOD===2?'CASSEURS':'ATTROUPEMENT';
+  el('text',{id:'attr',x:CX,y:town.bb[3]+16,'text-anchor':'middle','font-family':'Barlow Condensed,sans-serif','font-weight':700,'font-size':14,fill:'#b35a00',stroke:'#fff','stroke-width':3.5,'paint-order':'stroke'},G).textContent=MOD===2?'CASSEURS':'ATTROUPEMENT';
 }
 
 /* ---------- Pions ---------- */
@@ -1115,6 +1115,8 @@ function animCrowd(P,cb){if(MOD===2){const m=anim2(P,cb);log(m);return m}const C
         o.d.setAttribute('cx',q.x);o.d.setAttribute('cy',q.y);continue}
       let x,y;if(t<.35){const u=t/.35;x=o.x0+(o.m.x-o.x0)*u;y=o.y0+(o.m.y-o.y0)*u}else{const u=(t-.35)/.65;x=o.m.x+(o.e.x-o.m.x)*u;y=o.m.y+(o.e.y-o.m.y)*u}
       o.d.setAttribute('cx',x);o.d.setAttribute('cy',y)}
+    /* le mot « Attroupement » disparaît quand les derniers manifestants quittent la place */
+    if(fl.moves&&mv.length){const n=mv.filter(o=>o.e===o.m||Math.hypot(o.d.getAttribute('cx')-CX,o.d.getAttribute('cy')-CY)<=CR+8).length/mv.length;$('attr')?.setAttribute('opacity',Math.max(0,Math.min(1,(n-.02)/.08)))}
     if(z&&fl.moves)z.setAttribute('opacity',Math.max(.15,1-el_/T));
     for(const o of adv){const t=Math.max(0,Math.min(1,(el_-o.dl)/(T+400)));const q=ppos(o,t);o.d.setAttribute('cx',q.x);o.d.setAttribute('cy',q.y)}
     if(el_>T+300&&!sacked){sacked=true;
