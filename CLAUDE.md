@@ -12,7 +12,7 @@ Jeu pédagogique de maintien de l'ordre pour la gendarmerie mobile. **Un seul fi
 - Pour tester de l'intérieur, faire une **copie de test** : insérer `window.__ev=c=>eval(c);` juste avant le `}` final du script, puis `page.evaluate("c=>window.__ev(c)", "...")`. Ne jamais livrer cette copie.
 - Faire un commit git après chaque modification validée.
 - **Mettre toujours en ligne** après chaque modification testée (push sur `main`), sans redemander l'accord : consigne permanente de l'utilisateur. Vérifier ensuite que le site sert bien le nouveau fichier.
-- Après chaque modification, **terminer toujours le message par le numéro de version et le lien vers le jeu** : https://test77000-cpu.github.io/CDU-place/. Version actuelle du jeu : **2.2** ; à chaque modification, ajouter 0.1 et mettre à jour ce numéro ici, ainsi que le numéro et la date affichés sous le cadre d'accueil (`#ver` dans `index.html`).
+- Après chaque modification, **terminer toujours le message par le numéro de version et le lien vers le jeu** : https://test77000-cpu.github.io/CDU-place/. Version actuelle du jeu : **2.3** ; à chaque modification, ajouter 0.1 et mettre à jour ce numéro ici, ainsi que le numéro et la date affichés sous le cadre d'accueil (`#ver` dans `index.html`).
 
 ## Publication (hors Claude Code)
 
@@ -30,6 +30,7 @@ Les deux fichiers doivent rester identiques (même sha256) à `index.html` de ce
 - « Valider les positions finales » n'apparaît qu'au 2e temps (`stepBar`). Après « Non, j'ajuste », le même bouton devient « Passer au 2ème temps ». Les consignes de tir et d'itinéraire s'affichent sous le plan (`#log`).
 - Bilan : erreurs séparées par une ligne vide.
 - L'écran d'accueil (`#mis`, « Choisissez votre mission ») doit rester lisible sur téléphone (gros caractères).
+- À l'écran, dire **« s'entraîner »** et non « jouer ».
 
 ## Intro
 
