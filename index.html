@@ -179,7 +179,7 @@ body.pick #mis{position:static;transform:none;margin:12px auto;flex:none;max-hei
   <div class="row"><button type="button" class="pri" data-mod="1">Disperser une place</button>
   <button type="button" class="pri" data-mod="2">Protéger les pompiers pendant les violences urbaines</button></div>
 </div>
-<p id="ver">Version 2.3 – 22 décembre 2026</p>
+<p id="ver">Version 2.4 – 22 décembre 2026</p>
 <div class="sheet" id="cdt" role="dialog" aria-labelledby="cd-t">
   <h2 id="cd-t">Conduite à tenir</h2>
   <p>Si le pion rencontre des casseurs pendant son trajet, que doit-il faire ?</p>
@@ -241,7 +241,7 @@ body.pick #mis{position:static;transform:none;margin:12px auto;flex:none;max-hei
 <li><b>Jonction</b> : un peloton qui défendait une intersection et qui rejoint, en position finale, un ou plusieurs autres pelotons (par exemple dans la rue de dégagement) (à moins de 96 m de lui) fait jonction. La rue qu'il barrait reste fermée : les manifestants ne peuvent pas y passer (+10).</li>
 <li><b>Ordre des tirs et interdiction</b> : si la zone de lacrymogène sur la foule est placée avant les tirs d'interdiction, les manifestants ont le temps de passer par les rues non défendues par des gendarmes (le lacrymogène d'interdiction arrive trop tard) (−10, et chaque rue empruntée compte comme une fuite). Placez d'abord les tirs d'interdiction, puis le lacrymogène sur la foule.</li>
 <li><b>Pénalité</b> : un pion qui barre ou protège au milieu de la foule (−15).</li>
-<li>Principes tirés du schéma national du maintien de l'ordre (version du 16 septembre 2020, mise à jour en décembre 2021) : maintien à distance de la foule, adaptation au plus près en cas de troubles, sommations, axes de sortie et non-enfermement, interpellations rapides et ciblées par des pelotons dédiés. Les distances et les points sont une adaptation au jeu.</li>
+<li>Principes tirés du schéma national du maintien de l'ordre (version du 16 septembre 2020, mise à jour en décembre 2021) : maintien à distance de la foule, adaptation au plus près en cas de troubles, sommations, axes de sortie et non-enfermement, interpellations rapides et ciblées par des pelotons dédiés. Les distances et les points sont une adaptation au simulateur.</li>
 </ul></details>
 </main>
 <script>
@@ -1414,7 +1414,7 @@ const TUTO=[
  {t:'Déployer un peloton',p:'Cliquez sur un pion et cliquez sur l\'endroit où vous souhaitez le poser.\nEn recliquant dessus vous pouvez le déplacer ou changer sa mission.',hl:()=>[...BASE.map(id=>({c:{x:HOME[id][0],y:HOME[id][1]},r:34})),{c:along(town.streets[town.rear],CR+70),r:30}],top:true},
  {m2:true,t:'Itinéraire et départ',hl2:()=>(town.conts||[]).map(c=>{const q=c.pts[Math.floor(c.pts.length/2)];return{c:{x:q[0],y:q[1]},r:30}}),p:'Touchez un pion dans la colonne et donnez-lui d\'abord sa mission et sa conduite à tenir. Dessinez ensuite son itinéraire : touchez les points de passage en suivant les rues, puis « Terminer l\'itinéraire ». Pour un peloton, vous pouvez aussi choisir « Escorter » ou toucher le camion des pompiers : il l\'escortera. Choisissez ensuite si le pion démarre immédiatement ou s\'il part au top départ, en même temps que les autres. Avec sa mission, donnez-lui une conduite à tenir s\'il rencontre des casseurs en route : les repousser au-delà de notre zone d\'action puis rejoindre sa position, ou revenir sur sa position de départ. Attention aux rues de contournement (en orange) : un barrage posé entre la voiture et l\'embranchement peut être contourné.',hl:()=>[]},
  {t:'Placer le lacrymogène',p:()=>'Touchez l\'endroit où doit arriver le gaz lacrymogène.\nRecliquez dessus pour le modifier.'+(MOD===2?'':'\nUn seul tir de dispersion suffit pour toute la foule.'),hl:()=>{const i=town.streets.findIndex((s,k)=>k!==exitSt&&k!==town.rear);return[{c:along(town.streets[i],CR+48),r:34}]}},
- {t:'Les sommations',p:'Lors du placement du groupe appui, le jeu vous demande de faire les sommations. Sans sommation, chaque dispersion et chaque tir de lacrymogène vous fait perdre des points.',hl:()=>[{c:C,r:town.rMax+12}],next:'Commencer à s\'entraîner'}
+ {t:'Les sommations',p:'Lors du placement du groupe appui, le simulateur vous demande de faire les sommations. Sans sommation, chaque dispersion et chaque tir de lacrymogène vous fait perdre des points.',hl:()=>[{c:C,r:town.rMax+12}],next:'Commencer à s\'entraîner'}
 ];
 let tk=-1;
 function tutoShow(k){tk=k;const st=TUTO[k],g=$('tuto-hl');g.innerHTML='';
