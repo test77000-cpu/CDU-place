@@ -1,6 +1,6 @@
 # Commandant EGM au MO/RO
 
-Jeu pédagogique de maintien de l'ordre pour la gendarmerie mobile. **Un seul fichier HTML autonome** (`index.html`, environ 160 Ko ; nom de livraison à l'utilisateur : « Commandant EGM au MO-RO.html ») : HTML, CSS et un seul `<script>` dont tout le code est enfermé dans un bloc `{ ... }` (rien n'est global).
+Jeu pédagogique de maintien de l'ordre pour la gendarmerie mobile. **Un seul fichier HTML autonome** (`index.html`, environ 380 Ko, dont deux photos en base64 ; nom de livraison à l'utilisateur : « Commandant EGM au MO-RO.html ») : HTML, CSS et un seul `<script>` dont tout le code est enfermé dans un bloc `{ ... }` (rien n'est global).
 
 ## Règles de travail
 
@@ -11,7 +11,7 @@ Jeu pédagogique de maintien de l'ordre pour la gendarmerie mobile. **Un seul fi
   2. tester avec Playwright **seulement si nécessaire** (animation, géométrie).
 - Pour tester de l'intérieur, faire une **copie de test** : insérer `window.__ev=c=>eval(c);` juste avant le `}` final du script, puis `page.evaluate("c=>window.__ev(c)", "...")`. Ne jamais livrer cette copie.
 - Faire un commit git après chaque modification validée.
-- Après chaque modification, **terminer toujours le message par le numéro de version et le lien vers le jeu** : https://test77000-cpu.github.io/CDU-place/. Version actuelle du jeu : **1.2** ; à chaque modification, ajouter 0.1 et mettre à jour ce numéro ici, ainsi que le numéro et la date affichés sous le cadre d'accueil (`#ver` dans `index.html`).
+- Après chaque modification, **terminer toujours le message par le numéro de version et le lien vers le jeu** : https://test77000-cpu.github.io/CDU-place/. Version actuelle du jeu : **1.3** ; à chaque modification, ajouter 0.1 et mettre à jour ce numéro ici, ainsi que le numéro et la date affichés sous le cadre d'accueil (`#ver` dans `index.html`).
 
 ## Publication (hors Claude Code)
 
@@ -28,6 +28,11 @@ Les deux fichiers doivent rester identiques (même sha256) à `index.html` de ce
 - Boutons : « Retour au choix de la mission », « Passer au niveau suivant → ».
 - Bilan : erreurs séparées par une ligne vide.
 - L'écran d'accueil (`#mis`, « Choisissez votre mission ») doit rester lisible sur téléphone (gros caractères).
+
+## Intro
+
+- `#intro` : 7 secondes, au chargement de la page seulement, bouton « Passer l'intro » (ou Échap). Trois plans (`#in-a` fourgons, `#in-b` commandement, `#in-c` titre), entièrement en CSS.
+- Les deux photos sont en base64 sur des lignes très longues : toujours couper l'affichage (`cut -c1-200`).
 
 ## Structure du jeu
 
