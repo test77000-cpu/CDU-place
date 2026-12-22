@@ -179,7 +179,7 @@ body.pick #mis{position:static;transform:none;margin:12px auto;flex:none;max-hei
   <div class="row"><button type="button" class="pri" data-mod="1">Disperser une place</button>
   <button type="button" class="pri" data-mod="2">Protéger les pompiers pendant les violences urbaines</button></div>
 </div>
-<p id="ver">Version 1.6 – 22 décembre 2026</p>
+<p id="ver">Version 1.7 – 22 décembre 2026</p>
 <div class="sheet" id="cdt" role="dialog" aria-labelledby="cd-t">
   <h2 id="cd-t">Conduite à tenir</h2>
   <p>Si le pion rencontre des casseurs pendant son trajet, que doit-il faire ?</p>
@@ -1063,16 +1063,13 @@ function animCrowd(P,cb){if(MOD===2){const m=anim2(P,cb);log(m);return m}const C
   const vpos=(o,t)=>{const tot=o.L[o.L.length-1],d=t*tot;let i=1;while(i<o.L.length-1&&o.L[i]<d)i++;const a=o.pts[i-1],b=o.pts[i],u=o.L[i]>o.L[i-1]?(d-o.L[i-1])/(o.L[i]-o.L[i-1]):0;
     vehAt(o.v,a.x+(b.x-a.x)*u,a.y+(b.y-a.y)*u,Math.atan2(b.y-a.y,b.x-a.x)||-Math.PI/2)};
   /* point sensible non protégé : des casseurs arrivent par sa rue et le saccagent */
-  const adv=[];let sacked=false,hurt=false;
-  /* dispersion sans lacrymogène : croix rouges de blessés sur la place et à l'entrée de la rue de dégagement */
+  const adv=[];let sacked=false;
   /* fauteurs de troubles : interpellés (ils disparaissent), sinon ils attaquent le peloton le plus proche et le blessent */
   const casG=[...document.querySelectorAll('#crowd .cas')],casMv=town.cas.map((c,j)=>{const tg=KS(P).filter(k=>P[k].onMap!==false).map(k=>P[k].fin||P[k]).filter(f=>dC(f)<=CR+R).sort((a,b)=>dist(a,c)-dist(b,c))[0]||c;
     const L=dist(tg,c)||1;return{g:casG[j],c,to:{x:tg.x-(tg.x-c.x)/L*(R+10),y:tg.y-(tg.y-c.y)/L*(R+10)},tg}});let casDone=false;
-  const fdoHurt=()=>{const g=$('crowd');casMv.forEach(o=>{const q={x:o.tg.x+R*.9,y:o.tg.y-R*.9};el('rect',{x:q.x-7,y:q.y-7,width:14,height:14,rx:2,fill:'#fff',stroke:RED,'stroke-width':1.2},g);el('path',{d:`M${q.x} ${q.y-5}V${q.y+5}M${q.x-5} ${q.y}H${q.x+5}`,stroke:RED,'stroke-width':2.6},g)});
-    const t=casMv[0].tg;el('text',{x:t.x,y:t.y-R-14,'text-anchor':'middle','font-family':'Barlow Condensed,sans-serif','font-weight':700,'font-size':14,fill:RED,stroke:'#fff','stroke-width':3.5,'paint-order':'stroke'},g).textContent='FORCES DE L\'ORDRE BLESSÉES'};
-  const hurtMarks=()=>{const g=$('crowd'),ex0=S[fl.ex];for(let j=0;j<8;j++){const q=j<4?(c=>({x:c[0],y:c[1]}))(town.crowd[Math.floor(r()*town.crowd.length)]):along(ex0,CR+10+r()*70);
-      el('rect',{x:q.x-6,y:q.y-6,width:12,height:12,rx:2,fill:'#fff',stroke:RED,'stroke-width':1},g);el('path',{d:`M${q.x} ${q.y-4}V${q.y+4}M${q.x-4} ${q.y}H${q.x+4}`,stroke:RED,'stroke-width':2.4},g)}
-    el('text',{x:CX,y:Math.max(16,town.bb[1]-10),'text-anchor':'middle','font-family':'Barlow Condensed,sans-serif','font-weight':700,'font-size':15,fill:RED,stroke:'#fff','stroke-width':3.5,'paint-order':'stroke'},g).textContent='BLESSÉS'};const ps=town.ps,pst=S[ps.street];
+  const fdoHurt=()=>{const g=$('crowd');
+    const t=casMv[0].tg;el('text',{x:t.x,y:Math.max(16,t.y-R-28),'text-anchor':'middle','font-family':'Barlow Condensed,sans-serif','font-weight':700,'font-size':14,fill:RED,stroke:'#fff','stroke-width':3.5,'paint-order':'stroke'},g).textContent='FORCES DE L\'ORDRE BLESSÉES'};
+  const ps=town.ps,pst=S[ps.street];
   const ppos=(o,t)=>{const tot=o.L[o.L.length-1],dd=t*tot;let i=1;while(i<o.L.length-1&&o.L[i]<dd)i++;const a=o.pts[i-1],b=o.pts[i],u=o.L[i]>o.L[i-1]?(dd-o.L[i-1])/(o.L[i]-o.L[i-1]):0;return{x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u}};
   const sack=()=>{const b=$('psb');if(b){b.setAttribute('fill','#c8312a');b.setAttribute('stroke','#7a1410')}
     const g=$('crowd');[[-14,-4],[10,-8],[2,8]].forEach(([dx,dy])=>{el('path',{d:`M${ps.x+dx} ${ps.y+dy+8}q-6-8 0-16q2 6 5 4q4 6-5 12z`,fill:'#f5a623',stroke:'#c8312a','stroke-width':1},g)});
@@ -1124,7 +1121,6 @@ function animCrowd(P,cb){if(MOD===2){const m=anim2(P,cb);log(m);return m}const C
       /* jonction : trait et étiquette entre les pions qui se sont rejoints */
       (fl.jonc||[]).forEach(j=>{const g=$('crowd');el('path',{d:`M${j.a.x} ${j.a.y}L${j.b.x} ${j.b.y}`,stroke:'#1d3a8a','stroke-width':5,'stroke-linecap':'round',opacity:.8},g);
         el('text',{x:(j.a.x+j.b.x)/2,y:Math.max(j.a.y,j.b.y)+R+18,'text-anchor':'middle','font-family':'Barlow Condensed,sans-serif','font-weight':700,'font-size':14,fill:'#1d3a8a',stroke:'#fff','stroke-width':3.5,'paint-order':'stroke'},$('fin')).textContent='JONCTION';$('fin').lastChild.classList.add('anim')});if(!psProtected(P))sack();if(lastV&&!rearCovered(P)&&!vSacked){vSacked=true;vSack()}}
-    if(fl.injured&&el_>T*.6&&!hurt){hurt=true;hurtMarks()}
     if(fl.arrest){if(el_>T*.35)casMv.forEach(o=>{if(o.g)o.g.setAttribute('opacity',Math.max(0,1-(el_-T*.35)/400))})}
     else{const t=Math.min(1,el_/(T*.8));casMv.forEach(o=>{if(o.g)o.g.setAttribute('transform',`translate(${(o.to.x-o.c.x)*t} ${(o.to.y-o.c.y)*t})`)});if(t>=1&&!casDone){casDone=true;if(fl.onPl)fdoHurt()}}
     /* les véhicules ne suivent que lorsque tous les pions qui repoussent sont entrés dans la rue de dégagement, et restent toujours derrière eux */
