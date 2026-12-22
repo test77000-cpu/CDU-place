@@ -42,7 +42,7 @@ button:focus-visible{outline:3px solid #3b6fe0;outline-offset:2px}
 .sheet p{margin:0 0 10px;font-size:14px;color:var(--muted)}
 .ch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .ch button{display:flex;align-items:center;gap:8px;padding:8px 10px;min-height:56px;font-size:15px;text-align:left}
-.ch button svg{width:30px;height:26px;flex:none}
+.ch button[hidden]{display:none}.ch button svg{width:30px;height:26px;flex:none}
 .ch button[aria-pressed=true]{border-color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}
 blockquote{margin:0 0 10px;padding:8px 10px;border-left:3px solid var(--red);font-size:14px;background:color-mix(in srgb,var(--red) 7%,transparent)}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1 1 150px}
@@ -154,7 +154,7 @@ body.pick #mis{position:static;transform:none;margin:12px auto;flex:none;max-hei
 </div>
 <div class="sheet" id="ga" role="dialog" aria-labelledby="ga-t">
   <h2 id="ga-t">Missions du groupe appui</h2>
-  <p>Le GA peut cumuler plusieurs tirs de lacrymogène. Cochez ce qu'il doit faire ; vous toucherez ensuite le plan pour placer chaque zone de lacrymogène.</p>
+  <p id="ga-p"></p>
   <div class="ch" id="ga-ch">
     <button type="button" data-t="disp" aria-pressed="false">Tir de dispersion</button>
     <button type="button" data-t="axe1" aria-pressed="false">Tir d'interdiction 1</button>
@@ -165,13 +165,13 @@ body.pick #mis{position:static;transform:none;margin:12px auto;flex:none;max-hei
 </div>
 <div class="sheet" id="disp2" role="dialog" aria-labelledby="d2-t">
   <h2 id="d2-t">Groupe appui</h2>
-  <p>Vous n'avez pas encore choisi de tir de dispersion. Voulez-vous l'appliquer maintenant sur la foule ?</p>
+  <p>Voulez-vous appliquer maintenant votre tir de dispersion sur la foule ?</p>
   <div class="row"><button type="button" class="pri" id="d2-tir">Tir de dispersion</button><button type="button" id="d2-pos">Déplacer le pion</button></div>
 </div>
 <div class="sheet" id="fini" role="dialog" aria-labelledby="fi-t">
   <h2 id="fi-t">Étape 2 : position finale</h2>
   <p>Touchez un pion, puis sa position une fois la foule dispersée. Sa position de déploiement reste marquée en pointillés. <b>Si un pion doit rester sur place, ne le touchez pas.</b> Quand c'est fini, touchez « Valider les positions finales ».</p>
-  <p id="fi-disp" hidden><b>Tir de dispersion :</b> vous ne l'avez pas encore choisi. Touchez le groupe appui pour l'appliquer.</p>
+  <p id="fi-disp" hidden><b>Tir de dispersion :</b> touchez le groupe appui pour l'appliquer sur la foule.</p>
   <div class="row"><button type="button" class="pri" id="fi-ok">Compris, je déplace les pions</button></div>
 </div>
 <div class="sheet top" id="mis" role="dialog" aria-labelledby="mi-t">
@@ -179,7 +179,7 @@ body.pick #mis{position:static;transform:none;margin:12px auto;flex:none;max-hei
   <div class="row"><button type="button" class="pri" data-mod="1">Disperser une place</button>
   <button type="button" class="pri" data-mod="2">Protéger les pompiers pendant les violences urbaines</button></div>
 </div>
-<p id="ver">Version 1.8 – 22 décembre 2026</p>
+<p id="ver">Version 1.9 – 22 décembre 2026</p>
 <div class="sheet" id="cdt" role="dialog" aria-labelledby="cd-t">
   <h2 id="cd-t">Conduite à tenir</h2>
   <p>Si le pion rencontre des casseurs pendant son trajet, que doit-il faire ?</p>
@@ -226,7 +226,7 @@ body.pick #mis{position:static;transform:none;margin:12px auto;flex:none;max-hei
 <li><b>Défendre une intersection</b> (barrer une rue) : pion posé sur une rue (+15), au moins 40 m du bord de la foule (+10), sur la rue du point sensible, entre lui et la foule (+10), ou sur notre axe d'arrivée (+10).</li>
 <li><b>Sommations</b> : faites (+15) ; usage de la force sans sommation (−20). Elles sont demandées lors du placement du groupe appui.</li>
 <li><b>Ordre des tirs</b> : les tirs de lacrymogène partent dans l'ordre où vous placez leurs zones sur le plan (tir n° 1, n° 2…). Déplacer une zone déjà posée ne change pas son rang. La cinématique les montre dans cet ordre.</li>
-<li><b>Tirs du GA</b> : « Tir de dispersion » et « Tir d'interdiction 1, 2, 3 ». Tir de dispersion : impact sur l'attroupement (+15), du côté opposé à la rue de dégagement (+10), sinon (−10). Tir d'interdiction : impact sur la rue, au moins 20 m du bord de la foule (+15), sur la rue du point sensible (+10), mais pas sur la rue de dégagement (−15). Chaque tir entre 50 et 200 m (+10). Tireurs au moins 40 m de la foule (+5). Aucune sommation faite (−20). Une rue interdite par le lacrymogène compte comme fermée.</li>
+<li><b>Tirs du GA</b> : « Tir d'interdiction 1, 2, 3 » et « Tir de dispersion ». Sur une place, le tir de dispersion se fait seulement au 2ème temps. Tir de dispersion : impact sur l'attroupement (+15), du côté opposé à la rue de dégagement (+10), sinon (−10). Tir d'interdiction : impact sur la rue, au moins 20 m du bord de la foule (+15), sur la rue du point sensible (+10), mais pas sur la rue de dégagement (−15). Chaque tir entre 50 et 200 m (+10). Tireurs au moins 40 m de la foule (+5). Aucune sommation faite (−20). Une rue interdite par le lacrymogène compte comme fermée.</li>
 <li><b>Groupe appui (GA)</b> : il ne peut pas bloquer une rue par sa seule présence, la foule passe à côté de lui ; il interdit aux manifestants les débouchés des rues sur la place en y tirant du lacrymogène, jusqu'à trois débouchés, et peut aussi tirer du lacrymogène sur la foule. Lacrymogène au débouché d'une rue, à 75 m ou moins du centre de la place (+5 de plus par tir). Pour placer ou replacer une zone de lacrymogène, touchez simplement le plan à l'endroit voulu.</li>
 <li><b>Interpeller</b> : les black blocks (croix noires) ne peuvent être interpellés que par le PI ou un groupe du PI ; ils disparaissent alors de la place (+20). Peloton à 80 m ou moins de l'attroupement (+15). Sans interpellation par le PI, ils restent sur la place et agressent les pions qui y sont restés : blessés parmi les forces de l'ordre (−20). Interpellation confiée au Peloton PI, dédié à l'interpellation (+10). Un autre peloton à 120 m ou moins pour l'appuyer (+5).</li>
 <li><b>Ensemble</b> : au moins une rue laissée libre, c'est le point de sortie de la foule (+15) ; toutes les rues fermées, la foule est enfermée (−30). Point sensible protégé (+10), ou non protégé (−10).</li>
@@ -595,7 +595,10 @@ function startDrag(e,id){if(done||mode)return;e.preventDefault();e.stopPropagati
 /* toucher un pion pour le sélectionner, puis toucher le plan pour l'y envoyer */
 function drawSel(){const g=$('selg');g.innerHTML='';if(sel&&state[sel]){const s=state[sel],q=phase==='fin'&&s.fin?s.fin:s;el('circle',{class:'todo',cx:q.x,cy:q.y,r:R+9,fill:'none',stroke:'#f5b800','stroke-width':6},g)}stepBar()}
 let splitCtx='map';
-/* 2ème temps : le groupe appui peut encore appliquer un tir de dispersion, seulement si aucun n'a été choisi au déploiement */
+/* 1er temps de « Disperser une place » : seulement des tirs d'interdiction, jamais sur la foule ; un tir trop près d'elle est reculé dans la rue */
+const T1=()=>MOD===1&&phase==='dep',NOFOULE='Pas de tir sur la foule au 1er temps : touchez le débouché d\'une rue. Le tir de dispersion se fait au 2ème temps.';
+const offCrowd=o=>{const L=dist(o,C)||1,ux=(o.x-C.x)/L,uy=(o.y-C.y)/L;for(let i=0;i<60&&dC(o)<CR+31;i++){o.x=Math.max(OR,Math.min(600-OR,o.x+ux));o.y=Math.max(OR,Math.min(MH-OR,o.y+uy))}};
+/* 2ème temps : le groupe appui peut appliquer un tir de dispersion (un seul) */
 const canDisp=()=>MOD===1&&!IDS.some(k=>(state[k].tirs||[]).some(t=>t.mode==='disp'));
 function tapPion(id){const s=state[id];
   if(phase==='fin'&&base(id)==='GA'&&sel!==id&&canDisp()){sel=id;cur=id;drawSel();$('d2-t').textContent=Nom(id);show('disp2');return}
@@ -630,7 +633,7 @@ function moveTo(id,p){const s=state[id];sel=null;
 const tgt=(s,t)=>t==='obj'?s.obj:s.tirs[t].obj;
 const HR=78;
 function startTgt(e,id,t){if(done||phase==='fin'||mode||sel)return;e.preventDefault();e.stopPropagation();const s=state[id],p=svgPt(e);if(t==='dir'){drag={id,t,pid:e.pointerId};svg.setPointerCapture(e.pointerId);closeAll();return}const o=tgt(s,t);
-  drag={id,t,dx:o.x-p.x,dy:o.y-p.y,pid:e.pointerId};svg.setPointerCapture(e.pointerId);closeAll()}
+  drag={id,t,o0:{x:o.x,y:o.y},dx:o.x-p.x,dy:o.y-p.y,pid:e.pointerId};svg.setPointerCapture(e.pointerId);closeAll()}
 svg.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pid)return;const s=state[drag.id],p=svgPt(e);
   if(MOD===2&&drag.t===undefined&&!drag.fin)return;
   if(drag.t===undefined&&!drag.moved){if(Math.hypot(p.x-drag.sx,p.y-drag.sy)<10)return;drag.moved=true;sel=null;drawSel()}
@@ -645,7 +648,7 @@ const end=e=>{if(!drag||e.pointerId!==drag.pid)return;const d0=drag,id=d0.id,s=s
   if(wasFin){s.g.classList.remove('drag');drawFin();stepBar();log(dist(s,s.fin)>8?id+' : position de fin indiquée.':id+' reste sur sa position.');return}
 
   if(t==='dir'){drawMission();log('Couverture de '+id+' orientée.');check();return}
-  if(t!==undefined){if(t==='obj'){const c=town.cas.find(c=>dist(c,s.obj)<25);if(c){s.obj.x=c.x;s.obj.y=c.y}log('Cible de '+id+(c?' : fauteur de troubles désigné.':' déplacée.'))}else log('Zone d\'impact de '+id+' déplacée.');drawMission();check();return}
+  if(t!==undefined){if(t==='obj'){const c=town.cas.find(c=>dist(c,s.obj)<25);if(c){s.obj.x=c.x;s.obj.y=c.y}log('Cible de '+id+(c?' : fauteur de troubles désigné.':' déplacée.'))}else{const o=tgt(s,t);if(T1()&&dC(o)<=CR+15){Object.assign(o,d0.o0);log(NOFOULE)}else{if(T1())offCrowd(o);log('Zone d\'impact de '+id+' déplacée.')}}drawMission();check();return}
   s.g.classList.remove('drag');
   if(dist(s,{x:HOME[id][0],y:HOME[id][1]})<24){[s.x,s.y]=HOME[id];place(id);s.onMap=false;clearM(s);s.route=null;s.dep=null;drawMission();log(Nom(id)+' revient sur son véhicule.');check();return}
   placed(id)};
@@ -659,7 +662,8 @@ svg.addEventListener('pointerup',e=>{const t=tapS;tapS=null;if(!t||t.pid!==e.poi
   if(!mode){if(sel){if(MOD===2&&phase==='dep')startRoute(sel,svgPt(e));else moveTo(sel,svgPt(e))}return}const p=svgPt(e);if(p.y>MH-4)return;
   if(mode.t==='route'){rte.pts.push(clampP(p));drawRoute();return}
   if(mode.t==='gas'){if(queue[0].t.foule&&dC(p)>CR+15){log('Le tir de dispersion se place sur la foule : touchez l\'attroupement.');return}
-    const q=queue.shift();delete q.t.foule;q.t.obj={x:Math.max(OR,Math.min(600-OR,p.x)),y:Math.max(OR,Math.min(MH-OR,p.y))};if(!q.t.seq)q.t.seq=++gasSeq;if(MOD===1)q.t.mode=dC(q.t.obj)<=CR+15?'disp':'axe';drawMission();
+    if(T1()&&dC(p)<=CR+15){log(NOFOULE);return}
+    const q=queue.shift(),fl2=!T1()&&dC(p)<=CR+15;delete q.t.foule;q.t.obj={x:Math.max(OR,Math.min(600-OR,p.x)),y:Math.max(OR,Math.min(MH-OR,p.y))};if(!q.t.seq)q.t.seq=++gasSeq;if(MOD===1)q.t.mode=fl2?'disp':'axe';if(T1())offCrowd(q.t.obj);drawMission();
     if(queue.length){stepBar();return}mode=null;stepBar();cur=q.id;flow();return}});
 svg.addEventListener('pointerup',end);
 /* un geste de défilement annule le toucher en cours : ni sélection ni déplacement */
@@ -705,7 +709,7 @@ function flow(){const s=state[cur];if(MOD===2&&!s.cdt){$('cd-t').textContent='Co
   if(base(cur)==='GA'&&s.somm===null){const o=IDS.find(k=>k!==cur&&base(k)==='GA'&&state[k].somm!==null&&state[k].somm!==undefined);if(o)s.somm=state[o].somm;else{show('somm');return}}
   const pend=(s.tirs||[]).filter(t=>!t.obj);if(pend.length&&placeGas(cur,pend))return;
   closeAll();drawMission();
-  log(s.esc?cur+' escorte le camion des pompiers : il le suivra automatiquement jusqu\'à la voiture.':s.m==='couvrir'?'Tournez le secteur de '+cur+' avec la poignée ronde.':s.m==='interpeller'?Nom(cur)+' interpellera automatiquement les fauteurs de troubles (croix noires).':s.tirs.length?'Zones de lacrymogène de '+cur+' placées. Touchez '+cur+' puis « Replacer le lacrymogène » pour les déplacer.':cur+' : '+MISSIONS[s.m]+'.');check();
+  log(s.esc?cur+' escorte le camion des pompiers : il le suivra automatiquement jusqu\'à la voiture.':s.m==='couvrir'?'Tournez le secteur de '+cur+' avec la poignée ronde.':s.m==='interpeller'?Nom(cur)+' interpellera automatiquement les fauteurs de troubles (croix noires).':s.tirs.length?'Zones de lacrymogène de '+cur+' placées. Touchez '+cur+' puis « Replacer le lacrymogène » pour les déplacer.':s.m==='ga'?cur+' : prêt pour le tir de dispersion du 2ème temps.':cur+' : '+MISSIONS[s.m]+'.');check();
   /* module 2 : la mission est donnée, on trace maintenant l'itinéraire du pion */
   if(MOD===2&&phase==='dep'&&!s.onMap&&!s.esc){askRoute(cur);return}
   /* après la mission du premier Groupe, on enchaîne sur celle du second */
@@ -719,10 +723,10 @@ $('eff-disp').addEventListener('click',()=>setEff('disp'));$('eff-axe').addEvent
 /* groupe appui : plusieurs tirs */
 $('ga-ch').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')});
 $('ga-ok').addEventListener('click',()=>{const s=state[cur],on=[...document.querySelectorAll('#ga-ch button')].filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.dataset.t);
-  if(!on.length){log('Cochez au moins une mission pour le GA.');return}
+  if(!on.length&&MOD!==1){log('Cochez au moins une mission pour le GA.');return}
   const old=s.tirs||[];s.m='ga';s.tirs=[];asked=false;
   const oa=old.filter(t=>t.mode==='axe'),od=old.find(t=>t.mode==='disp');
-  if(on.includes('disp'))s.tirs.push(od||{mode:'disp',obj:null});
+  if(MOD!==1&&on.includes('disp'))s.tirs.push(od||{mode:'disp',obj:null});
   ['axe1','axe2','axe3'].filter(k=>on.includes(k)).forEach((k,j)=>s.tirs.push(oa[j]||{mode:'axe',obj:null}));
   flow()});
 $('d2-tir').addEventListener('click',()=>{const s=state[cur];if(!canDisp()){closeAll();return}sel=null;drawSel();const t={mode:'disp',obj:null,foule:true};s.tirs=[...(s.tirs||[]),t];placeGas(cur,[t])});
@@ -741,6 +745,7 @@ $('somm-yes').addEventListener('click',()=>setSomm(true));$('somm-no').addEventL
 function openSheet(id){cur=id;const s=state[id];
   if(base(id)==='GA'){$('ga-t').textContent='Missions du '+nom(id);const on=new Set((s.tirs||[]).map(t=>t.mode));const nAxe=(s.tirs||[]).filter(t=>t.mode==='axe').length;
     {const lb=['Tir de dispersion','Tir d\'interdiction 1','Tir d\'interdiction 2','Tir d\'interdiction 3'];document.querySelectorAll('#ga-ch button').forEach((b,i)=>b.textContent=lb[i])}
+    $('ga-ch').firstElementChild.hidden=MOD===1;$('ga-p').textContent=MOD===1?'Cochez les tirs d\'interdiction voulus, puis touchez le débouché de chaque rue à interdire. Aucun tir d\'interdiction : validez directement. Le tir de dispersion se fait au 2ème temps.':'Le GA peut cumuler plusieurs tirs de lacrymogène. Cochez ce qu\'il doit faire ; vous toucherez ensuite le plan pour placer chaque zone de lacrymogène.';$('ga-ok').textContent=MOD===1?'Valider':'Valider et placer le lacrymogène';
     document.querySelectorAll('#ga-ch button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==='disp'?on.has('disp'):nAxe>=+b.dataset.t.slice(3)));show('ga');return}
   $('sh-gas').hidden=!(s.tirs&&s.tirs.length);
   $('sh-t').textContent='Mission du '+nom(id);$('sh-p').textContent=MOD===2&&!s.onMap?'Que doit-il faire ? Vous tracerez ensuite son itinéraire (sauf « Escorter » : il suit le camion des pompiers).':Nom(id)+' est en place. Que doit-il faire ?';
@@ -759,7 +764,7 @@ const onMapF=f=>f&&f.y<MH-R/2;
 /* bouton de validation (2e temps seulement ; au 1er temps, il ne sert qu'après « Non, j'ajuste ») et consignes sous le plan */
 function stepBar(){const v=$('validate'),fin=phase==='fin',again=!fin&&asked&&!$('ask').classList.contains('on')&&ready();
   v.hidden=done||!!rte||!(fin||again);v.textContent=fin?'Valider les positions finales':'Passer au 2ème temps';$('tutoBtn').disabled=done||fin;
-  if(mode&&mode.t==='gas'){const q=queue[0];log('Lacrymogène de '+q.id+', zone '+(q.k+1)+' sur '+q.n+' : touchez le plan'+(q.t.foule?', sur la foule.':MOD===2?', sur une bande de casseurs ou là où elle passera.':', sur la foule ou au débouché d\'une rue. Les tirs partent dans l\'ordre où vous les placez.'))}
+  if(mode&&mode.t==='gas'){const q=queue[0];log('Lacrymogène de '+q.id+', zone '+(q.k+1)+' sur '+q.n+' : touchez le plan'+(q.t.foule?', sur la foule.':MOD===2?', sur une bande de casseurs ou là où elle passera.':' au débouché d\'une rue. Les tirs partent dans l\'ordre où vous les placez.'))}
   else if(mode&&mode.t==='route'&&rte)log('Itinéraire de '+rte.id+' : touchez les points de passage, en suivant les rues. Le dernier point est sa position. Puis « Terminer l\'itinéraire ».')}
 function setPhase(p){phase=p;sel=null;$('selg').innerHTML='';$('mission').classList.toggle('lock',p==='fin');
   if(p==='fin')for(const id of IDS){const s=state[id];if(s&&s.esc)s.fin=escFin(id);else if(s&&!s.fin)s.fin={x:s.x,y:s.y}}
@@ -834,7 +839,7 @@ function drawOne(m,s,id,ghost,ex){
   (s.tirs||[]).forEach((t,k)=>drawGas(m,s,id,t,ghost,k));
   if(!ghost&&usesForce(s)&&s.somm!==null&&s.somm!==undefined)el('text',{x:s.x+R+5,y:s.y+4,'font-family':'Barlow Condensed,sans-serif','font-weight':700,'font-size':12,fill:s.somm?GREEN:RED,stroke:'#fff','stroke-width':3.5,'paint-order':'stroke'},m).textContent=s.somm?'SOMMATIONS':'SANS SOMMATION';
   /* interpeller : pas de lien vers les cibles, les fauteurs de troubles sont interpellés automatiquement */
-  const lb=s.esc?'ESCORTE POMPIERS':s.m==='couvrir'?'COUVRIR':s.m==='ga'?'APPUI ('+s.tirs.length+' tir'+(s.tirs.length>1?'s':'')+')':s.m==='appuyer'?'APPUYER':MISSIONS[s.m].toUpperCase();
+  const lb=s.esc?'ESCORTE POMPIERS':s.m==='couvrir'?'COUVRIR':s.m==='ga'&&!s.tirs.length?'APPUI':s.m==='ga'?'APPUI ('+s.tirs.length+' tir'+(s.tirs.length>1?'s':'')+')':s.m==='appuyer'?'APPUYER':MISSIONS[s.m].toUpperCase();
   const lb2=MOD===2&&s.cdt?lb+(s.cdt==='rep'?' · REPOUSSER':' · REPLI'):lb;
   if(ghost)LB.push([lb2,s.x,s.y]);else txt(lb2,s.x,s.y+R+17);
 }
