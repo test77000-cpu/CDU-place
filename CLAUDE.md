@@ -12,7 +12,7 @@ Jeu pédagogique de maintien de l'ordre pour la gendarmerie mobile. **Un seul fi
 - Pour tester de l'intérieur, faire une **copie de test** : insérer `window.__ev=c=>eval(c);` juste avant le `}` final du script, puis `page.evaluate("c=>window.__ev(c)", "...")`. Ne jamais livrer cette copie.
 - Faire un commit git après chaque modification validée.
 - **Mettre toujours en ligne** après chaque modification testée (push sur `main`), sans redemander l'accord : consigne permanente de l'utilisateur. Vérifier ensuite que le site sert bien le nouveau fichier.
-- Après chaque modification, **terminer toujours le message par le numéro de version et le lien vers le jeu** : https://test77000-cpu.github.io/CDU-place/. Version actuelle du jeu : **2.4** ; à chaque modification, ajouter 0.1 et mettre à jour ce numéro ici, ainsi que le numéro et la date affichés sous le cadre d'accueil (`#ver` dans `index.html`).
+- Après chaque modification, **terminer toujours le message par le numéro de version et le lien vers le jeu** : https://test77000-cpu.github.io/CDU-place/. Version actuelle du jeu : **2.5** ; à chaque modification, ajouter 0.1 et mettre à jour ce numéro ici, ainsi que le numéro et la date affichés sous le cadre d'accueil (`#ver` dans `index.html`).
 
 ## Publication (hors Claude Code)
 
@@ -56,6 +56,7 @@ Les deux fichiers doivent rester identiques (même sha256) à `index.html` de ce
   - **T1** : défendre les intersections pour que la foule ne se disperse pas dans toutes les directions ;
   - **T2** : disperser la foule dans la rue de dégagement.
 - Fermeture des rues (`crowdFlow`) : un pion en position finale ferme sa rue, **sauf « Défendre un site »** (il défend le site, pas l'intersection). Le lacrymogène d'interdiction ferme aussi une rue.
+- **Barre rouge** de « Défendre une intersection » : perpendiculaire à la rue, d'un bord à l'autre. `barSt` (rue la plus proche, à 45 m ou moins, dès le débouché sur la place) sert à la fois au dessin, à la fermeture (`crowdFlow`) et au bilan : **une rue barrée à l'écran est toujours fermée**.
 - Tir sur la foule placé avant un tir d'interdiction : les manifestants passent par les rues fermées seulement par le lacrymogène. Phrase du bilan imposée : « Le lacrymogène a été tiré sur la foule avant les tirs d'interdiction : les manifestants sont donc passés par les rues non défendues (par des gendarmes ou du lacrymogène) ».
 - La foule ne bouge qu'au premier lacrymogène qui l'atteint (`crowdStart`).
 - **Repousser** (`pushEx`) : un peloton qui défendait une intersection et finit dans la rue de dégagement, ou à son débouché, repousse les manifestants.

@@ -179,7 +179,7 @@ body.pick #mis{position:static;transform:none;margin:12px auto;flex:none;max-hei
   <div class="row"><button type="button" class="pri" data-mod="1">Disperser une place</button>
   <button type="button" class="pri" data-mod="2">Protéger les pompiers pendant les violences urbaines</button></div>
 </div>
-<p id="ver">Version 2.4 – 22 décembre 2026</p>
+<p id="ver">Version 2.5 – 22 décembre 2026</p>
 <div class="sheet" id="cdt" role="dialog" aria-labelledby="cd-t">
   <h2 id="cd-t">Conduite à tenir</h2>
   <p>Si le pion rencontre des casseurs pendant son trajet, que doit-il faire ?</p>
@@ -521,6 +521,12 @@ function safeExit(t){const S=t.streets,cand=S.map((s,i)=>i).filter(i=>i!==t.ps.s
 const onAlley=p=>{let b=-1,bd=12;(town.alleys||[]).forEach((a,i)=>{const d=stD(p,a);if(d<bd){bd=d;b=i}});return b};
 const onStreet=p=>{if(dC(p)<CR+25)return-1;let b=-1,bd=22;town.streets.forEach((s,i)=>{const d=stD(p,s);if(d<bd){bd=d;b=i}});return b};
 
+/* rue barrée par un pion en « Défendre une intersection » : la plus proche, dès le débouché sur la place et même s'il est décalé.
+   La barre dessinée, la fermeture de la rue et le bilan utilisent tous cette règle : une rue barrée à l'écran est fermée. */
+const BARD=45,barSt=p=>{if(!p||dC(p)<CR-10)return-1;let b=-1,bd=BARD;town.streets.forEach((s,i)=>{const d=stD(p,s);if(d<=bd){bd=d;b=i}});return b};
+/* axe de la rue au droit du pion : direction qui s'éloigne de la place (ux, uy) et écart latéral du pion à l'axe (l) */
+function barAxis(p,st){let r=null,m=1e9;for(let i=1;i<st.pts.length;i++){const a=st.pts[i-1],b=st.pts[i],d=segD(p,a,b);
+  if(d<m){m=d;const L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,ux=(b[0]-a[0])/L,uy=(b[1]-a[1])/L;r={ux,uy,l:-((p.x-a[0])*-uy+(p.y-a[1])*ux)}}}return r}
 function drawTown(){
   const T=$('town');T.innerHTML='';
   const D=MOD===2?town.deco:null;
@@ -827,7 +833,10 @@ function drawOne(m,s,id,ghost,ex){
   const txt=(t,x,y,c=RED,sz=14)=>{el('text',{x,y,'text-anchor':'middle','font-family':'Barlow Condensed,sans-serif','font-weight':700,'font-size':sz,fill:c,stroke:'#fff','stroke-width':3.5,'paint-order':'stroke'},m).textContent=t};
   /* un barrage posé derrière la rame de véhicules, sur notre axe d'arrivée, fait face vers le bas (vers l'arrière) */
   const back=s.m==='barrer'&&town.streets[town.rear]&&stD(s,town.streets[town.rear])<=30&&dC(s)>HD.P2,sg=back?1:-1;
-  if(s.m==='barrer'){const g=el('g',{transform:`translate(${s.x+sg*ux*(R+6)} ${s.y+sg*uy*(R+6)}) rotate(${deg})`},m);el('path',{d:'M0 -30V30',stroke:RED,'stroke-width':7,'stroke-linecap':'round'},g)}
+  /* la barre est perpendiculaire à la rue et la couvre toujours d'un bord à l'autre, même si le pion est décalé */
+  if(s.m==='barrer'){const bi=MOD===1?barSt(s):-1,ax=bi>=0?barAxis(s,town.streets[bi]):{ux,uy,l:0},
+      g=el('g',{transform:`translate(${s.x+sg*ax.ux*(R+6)} ${s.y+sg*ax.uy*(R+6)}) rotate(${Math.atan2(ax.uy,ax.ux)*180/Math.PI})`},m);
+    el('path',{class:'bar1',d:`M0 ${Math.min(-40,ax.l-32)}V${Math.max(40,ax.l+32)}`,stroke:RED,'stroke-width':7,'stroke-linecap':'round'},g)}
   /* protéger : un cercle rouge entoure tout le bâtiment sensible, relié au pion */
   if(s.m==='proteger'){const p=town.ps,rr=psR(),dd=dist(s,p);
     el('circle',{cx:p.x,cy:p.y,r:rr,fill:'none',stroke:RED,'stroke-width':4},m);
@@ -857,8 +866,8 @@ function drawOne(m,s,id,ghost,ex){
 const art=n=>town.ps.art||({'Mairie':'de la mairie','Sous-préfecture':'de la sous-préfecture','Tribunal':'du tribunal','Hôtel des impôts':'de l\'hôtel des impôts','Bureau de poste':'du bureau de poste'})[n]||n;
 const sum=L=>L.reduce((a,[,p])=>a+p,0);
 const edge=s=>Math.round(dC(s)-CR);
-function blockedSet(P){const b=new Set();for(const id of KS(P)){const s=P[id];if(s.m==='barrer'||s.m==='proteger'){const i=onStreet(s);if(i>=0)b.add(i)}(s.tirs||[]).forEach(t=>{if(t.mode==='axe'){const i=onStreet(t.obj);if(i>=0)b.add(i)}})}return b}
-const protects=s=>{const ps=town.ps;return(s.tirs||[]).some(t=>t.mode==='axe'&&onStreet(t.obj)===ps.street)||(s.m==='proteger'&&dist(s,ps.ent)<=50)||(s.m==='barrer'&&onStreet(s)===ps.street&&dC(s)<dC(ps.ent))};
+function blockedSet(P){const b=new Set();for(const id of KS(P)){const s=P[id];if(s.m==='barrer'||s.m==='proteger'){const i=s.m==='barrer'?barSt(s):onStreet(s);if(i>=0)b.add(i)}(s.tirs||[]).forEach(t=>{if(t.mode==='axe'){const i=onStreet(t.obj);if(i>=0)b.add(i)}})}return b}
+const protects=s=>{const ps=town.ps;return(s.tirs||[]).some(t=>t.mode==='axe'&&onStreet(t.obj)===ps.street)||(s.m==='proteger'&&dist(s,ps.ent)<=50)||(s.m==='barrer'&&barSt(s)===ps.street&&dC(s)<dC(ps.ent))};
 function tirItems(id,s,t,P,n){const L=[],o=t.obj,rd=Math.round(dist(s,o)),ex=P._exit,tag=n>1?' (tir '+(t.mode==='disp'?'foule':'rue')+')':'';
   if(t.mode==='disp'){
     dC(o)<=CR?L.push([id+' : lacrymogène sur l\'attroupement',15]):L.push([id+' : lacrymogène hors de l\'attroupement',0]);
@@ -876,7 +885,7 @@ function items(id,s,P){const L=[],ps=town.ps,e=edge(s),ex=P._exit;
     nearPs(s)?L.push([id+' : au contact '+art(ps.name),20]):L.push([id+' : trop loin du point sensible ('+d+' m)',0]);
     dC(s)<dC(ps)&&aDiff(angOf(s),angOf(ps))<=30?L.push([id+' : entre la foule et le point sensible',10]):L.push([id+' : pas entre la foule et le point sensible',0]);
     e>=40?L.push([id+' : à distance de la foule ('+e+' m)',10]):L.push([id+' : trop près de la foule ('+Math.max(0,e)+' m)',0])}
-  if(s.m==='barrer'){const i=onStreet(s);
+  if(s.m==='barrer'){const i=barSt(s);
     const al=i<0?onAlley(s):-1;
     i>=0?L.push([id+' : barre '+laR(town.streets[i].name),15]):al>=0?L.push([id+' : barre la ruelle de contournement ('+town.alleys[al].name+')',15]):L.push([id+' : pas sur une rue',0]);
     e>=40?L.push([id+' : à distance de la foule ('+e+' m)',10]):L.push([id+' : trop près de la foule ('+Math.max(0,e)+' m)',0]);
@@ -901,8 +910,8 @@ function items(id,s,P){const L=[],ps=town.ps,e=edge(s),ex=P._exit;
     KS(P).some(k=>k!==id&&P[k].m!=='interpeller'&&dist(P[k],s)<=120)?L.push([id+' : appuyé par un peloton proche',5]):L.push([id+' : sans appui proche',0])}
   if(s.fin){const f=s.fin,ps=town.ps,ex=P._exit;
     if(s.m==='proteger')nearPs(f)?L.push([id+' : fin, toujours devant le point sensible',10]):L.push([id+' : fin, a quitté le point sensible',-10]);
-    if(s.m==='barrer'){const i=onStreet(s),jn=joinList(P).find(j=>j.k===id),pe=pushEx(P,id);
-      if(i>=0&&onStreet(f)===i)L.push([id+' : fin, maintient son barrage',10]);
+    if(s.m==='barrer'){const i=barSt(s),jn=joinList(P).find(j=>j.k===id),pe=pushEx(P,id);
+      if(i>=0&&barSt(f)===i)L.push([id+' : fin, maintient son barrage',10]);
       else{if(pe)L.push([id+' : fin, repousse les manifestants dans la rue de dégagement',15]);
         if(jn)L.push([id+' : fin, a fait jonction avec '+jn.with+' : sa rue reste fermée',10]);
         else L.push([id+' : fin, a levé son barrage'+(i>=0?' : le passage par '+laR(town.streets[i].name)+' est ouvert aux manifestants':''),0])}}
@@ -946,6 +955,7 @@ function crowdFlow(P){const S=town.streets,ex=P._exit,bl=new Set(),gasSt=new Set
   for(const id of KS(P)){const s=P[id];if(!s)continue;const f=s.fin||s;
     /* « Défendre un site » ne défend que le site, pas l'intersection : la foule peut passer dans sa rue */
     if(base(id)!=='GA'&&s.m!=='proteger'&&dC(f)>CR+10)S.forEach((st,i)=>{if(i!==ex&&stD(f,st)<=30){bl.add(i);blP.add(i)}});
+    if(s.m==='barrer'){const i=barSt(f);if(i>=0&&i!==ex){bl.add(i);blP.add(i)}}
     (s.tirs||[]).forEach(t=>{const i=gasStreet(t.obj);if(i>=0){bl.add(i);gasSt.add(i);gasT[i]=Math.min(gasT[i]??1e9,t.seq||1e8)}})}
   /* la rue de dégagement n'est fermée que par le lacrymogène : le peloton qui disperse y suit la foule */
   const exOpen=!gasSt.has(ex);bl.delete(ex);
@@ -967,7 +977,7 @@ const JD=2*R+40;
 const pushEx=(P,k)=>{const q=P[k],ex=P._exit;if(!q||q.m!=='barrer'||!q.fin||q.onMap===false||ex===null||ex===undefined||!town.streets[ex])return false;return dist(q,q.fin)>8&&stD(q.fin,town.streets[ex])<=40&&dC(q.fin)>CR-25};
 /* jonction : un peloton qui barrait une rue et qui rejoint un autre peloton en position finale garde sa rue fermée */
 function joinList(P){const all=KS(P).filter(k=>P[k].onMap!==false).map(k=>({k,f:P[k].fin||P[k]})),out=[];
-  KS(P).forEach(k=>{const q=P[k];if(q.m!=='barrer'||!q.fin||q.onMap===false)return;const i=onStreet(q);if(i<0||onStreet(q.fin)===i)return;
+  KS(P).forEach(k=>{const q=P[k];if(q.m!=='barrer'||!q.fin||q.onMap===false)return;const i=barSt(q);if(i<0||onStreet(q.fin)===i)return;
     const d=all.find(d=>d.k!==k&&dist(d.f,q.fin)<=JD);if(d)out.push({k,i,with:d.k,a:q.fin,b:d.f})});return out}
 /* point sensible protégé : un pion (hors GA) à son entrée ou dans sa rue, ou du lacrymogène qui interdit sa rue (positions finales) */
 /* les casseurs arrivent par l'arrière de la rue (côté opposé au rond-point) */
@@ -977,7 +987,7 @@ function psProtected(P){const ps=town.ps,st=town.streets[ps.street],dps=dist(alo
     return q.m==='proteger'&&q.onMap!==false&&nearPs(f)})}
 /* arrière de la colonne : un pion qui barre, ou qui couvre vers le bas, posé derrière le dernier véhicule */
 function rearCovered(P){const rs=town.streets[town.rear],dl=HD[BASE[BASE.length-1]];
-  return KS(P).some(k=>{const q=P[k],f=q.fin||q;if(q.onMap===false||!(stD(f,rs)<=30&&dC(f)>dl-10))return false;
+  return KS(P).some(k=>{const q=P[k],f=q.fin||q;if(q.onMap===false||!(stD(f,rs)<=(q.m==='barrer'?BARD:30)&&dC(f)>dl-10))return false;
     if(q.m==='barrer')return true;if(q.m==='couvrir')return aDiff(q.dir??angOf(q),angOf(f))<=70;return false})}
 let animId=0;
 /* intervalle entre deux tirs successifs, durée du vol de la grenade */
