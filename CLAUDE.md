@@ -12,7 +12,7 @@ Jeu pédagogique de maintien de l'ordre pour la gendarmerie mobile. **Un seul fi
 - Pour tester de l'intérieur, faire une **copie de test** : insérer `window.__ev=c=>eval(c);` juste avant le `}` final du script, puis `page.evaluate("c=>window.__ev(c)", "...")`. Ne jamais livrer cette copie.
 - Faire un commit git après chaque modification validée.
 - **Mettre toujours en ligne** après chaque modification testée (push sur `main`), sans redemander l'accord : consigne permanente de l'utilisateur. Vérifier ensuite que le site sert bien le nouveau fichier.
-- Après chaque modification, **terminer toujours le message par le numéro de version et le lien vers le jeu** : https://test77000-cpu.github.io/CDU-place/. Version actuelle du jeu : **1.5** ; à chaque modification, ajouter 0.1 et mettre à jour ce numéro ici, ainsi que le numéro et la date affichés sous le cadre d'accueil (`#ver` dans `index.html`).
+- Après chaque modification, **terminer toujours le message par le numéro de version et le lien vers le jeu** : https://test77000-cpu.github.io/CDU-place/. Version actuelle du jeu : **1.6** ; à chaque modification, ajouter 0.1 et mettre à jour ce numéro ici, ainsi que le numéro et la date affichés sous le cadre d'accueil (`#ver` dans `index.html`).
 
 ## Publication (hors Claude Code)
 
@@ -23,8 +23,8 @@ Les deux fichiers doivent rester identiques (même sha256) à `index.html` de ce
 
 ## Vocabulaire et présentation
 
-- Ne jamais écrire le mot « gaz » à l'écran : dire **« lacrymogène »** ou **« tir de lacrymogène »**.
-- Les croix rouges sont les **black blocks** (« fauteurs de troubles » dans le code).
+- Ne jamais écrire le mot « gaz » à l'écran : dire **« lacrymogène »** (seule exception, demandée par l'utilisateur : « gaz lacrymogène » dans l'écran « Placer le lacrymogène » du tutoriel) ou **« tir de lacrymogène »**.
+- Les croix noires sont les **black blocks** (« fauteurs de troubles » dans le code).
 - Toutes les fenêtres `.sheet` ont un rebord bleu épais `#1d3a8a`.
 - Au-dessus du plan, **seulement trois boutons alignés** : « ← Revenir au choix de mission EGM », « Voir le tutoriel », « Place suivante → » (« Quartier suivant » en MOD 2). Ni titre, ni score, ni bandeau d'étape.
 - « Valider les positions finales » n'apparaît qu'au 2e temps (`stepBar`). Après « Non, j'ajuste », le même bouton devient « Passer au 2ème temps ». Les consignes de tir et d'itinéraire s'affichent sous le plan (`#log`).
