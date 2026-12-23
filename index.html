@@ -179,7 +179,7 @@ body.pick #mis{position:static;transform:none;margin:12px auto;flex:none;max-hei
   <div class="row"><button type="button" class="pri" data-mod="1">Disperser une place</button>
   <button type="button" class="pri" data-mod="2">Protéger les pompiers pendant les violences urbaines</button></div>
 </div>
-<p id="ver">Version 2.7 – 23 décembre 2026</p>
+<p id="ver">Version 2.8 – 23 décembre 2026</p>
 <div class="sheet" id="cdt" role="dialog" aria-labelledby="cd-t">
   <h2 id="cd-t">Conduite à tenir</h2>
   <p>Si le pion rencontre des casseurs pendant son trajet, que doit-il faire ?</p>
@@ -1080,9 +1080,21 @@ function animCrowd(P,cb){if(MOD===2){const m=anim2(P,cb);log(m);return m}const C
       for(let d=v.d;d>=stop;d-=20)pts.push(rearPt(d));
       const ia=pts.length-1;
       if(end>=0){for(let d=CR+10;d<=end;d+=15)pts.push(along(ex,d));pts.push(along(ex,end))}else pts.push(rearPt(-end));
-      const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+dist(pts[i-1],pts[i]));vm.push({v,pts,L,dl:(duo?n>>1:n)*250,la:L[ia],lb:L[ia+1],side:!duo||(n===ends.length-1&&n%2===0)?0:n%2?1:-1})});
+      const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+dist(pts[i-1],pts[i]));vm.push({v,pts,L,dl:(duo?n>>1:n)*250,la:L[ia],lb:L[ia+1],side:!duo||(n===Math.min(ends.length,BASE.length)-1&&n%2===0)?0:n%2?1:-1})});
     /* les véhicules qui ne suivent pas restent dans la rue d'arrivée et remontent : l'avant du premier touche l'intersection avec la place */
     if(push.length)BASE.slice(ends.length).forEach((vid,n)=>col.push({v:VEH[vid],d0:VEH[vid].d,d1:CR+INS+29+n*62}));
+    /* toute la colonne part dans la rue de dégagement : le pion en couverture à hauteur du dernier véhicule le suit et reste derrière lui */
+    if(vm.length&&!col.length){const lv=vm[vm.length-1],kv=duo?VK:1;let nc=0;pm.forEach(o=>{const m=P[o.k].m;
+      if(o.push||base(o.k)==='GA'||(m!=='couvrir'&&m!=='barrer')||dist(o.a,o.b)>8)return;
+      let d=0,b=1e9;for(let e=CR;e<=lv.v.d+400;e+=2){const l=dist(rearPt(e),o.b);if(l<b){b=l;d=e}}
+      if(b>60||d<lv.v.d-35)return;
+      const pre=[];for(let e=d;e>lv.v.d;e-=10)pre.push(rearPt(e));
+      const q=mk([...pre,...lv.pts]),g0=d-lv.v.d,g1=29*kv+R+4+60*nc++,r0=rearPt(d),dx=o.b.x-r0.x,dy=o.b.y-r0.y,off=q.L[q.L.length-1]-lv.L[lv.L.length-1];
+      const at=x=>{const T_=q.L[q.L.length-1];x=Math.max(0,Math.min(T_,x));let i=1;while(i<q.L.length-1&&q.L[i]<x)i++;const a=q.pts[i-1],c=q.pts[i],u=(x-q.L[i-1])/((q.L[i]-q.L[i-1])||1);return{x:a.x+(c.x-a.x)*u,y:a.y+(c.y-a.y)*u,h:Math.atan2(c.y-a.y,c.x-a.x)}};
+      /* vd = distance parcourue par le dernier véhicule ; l'écart passe peu à peu de l'écart de départ à « juste derrière » */
+      o.suit=vd=>{const w=Math.min(1,vd/Math.max(1,lv.lb)),p=at(off+vd-(g0+(g1-g0)*w));return{x:p.x+dx*(1-w),y:p.y+dy*(1-w),h:p.h}};
+      o.h0=o.suit(0).h;o.b=o.suit(lv.L[lv.L.length-1]);
+      o.ms=[...(document.querySelector(`#mission [data-ms="${o.k}"]`)?.children||[])].map(c=>({c,t:c.dataset.t0??(c.dataset.t0=c.getAttribute('transform')||'')}))})}
     /* un pion resté en couverture de la colonne remonte d'autant */
     if(col.length){const sh=col[0].d0-col[0].d1,last=col[col.length-1].d0;pm.forEach(o=>{const m=P[o.k].m;
       if(o.push||base(o.k)==='GA'||(m!=='couvrir'&&m!=='barrer')||dist(o.a,o.b)>8)return;
@@ -1142,6 +1154,7 @@ function animCrowd(P,cb){if(MOD===2){const m=anim2(P,cb);log(m);return m}const C
             el('text',{x:(a.x+b.x)/2,y:(a.y+b.y)/2-R-10,'text-anchor':'middle','font-family':'Barlow Condensed,sans-serif','font-weight':700,'font-size':14,fill:'#1d3a8a',stroke:'#fff','stroke-width':3.5,'paint-order':'stroke',class:'jpl'},g).textContent='JONCTION'}
           if(t>=.5)document.querySelectorAll('#crowd .jpl').forEach(x=>x.remove());
           if(el_>=CS)pf=Math.max(pf,t<.25?-1e9:axF(pushAx(o,t)))}
+        else if(o.suit)continue;
         else if(o.cov){p=o.cov(colU(el_));if(o.ms)o.ms.setAttribute('transform',`translate(${p.x-o.a.x} ${p.y-o.a.y})`)}
         else{t=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;p={x:o.a.x+(o.b.x-o.a.x)*t,y:o.a.y+(o.b.y-o.a.y)*t};if(o.push&&el_>=CS)pf=Math.max(pf,axF(p))}
         o.g.setAttribute('transform',`translate(${p.x} ${p.y})`)}}
@@ -1173,6 +1186,9 @@ function animCrowd(P,cb){if(MOD===2){const m=anim2(P,cb);log(m);return m}const C
         if(!ok(t)){let lo=0,hi=t;for(let k=0;k<18;k++){const m_=(lo+hi)/2;ok(m_)?lo=m_:hi=m_}t=lo}
         const tot=o.L[o.L.length-1];if(duo)t=duoD(o,n,t*tot)/tot;o.d=t*tot;
         vpos(o,t);const q=vp(t);if(stD(q,exS)<=40&&dC(q)>CR-10&&!duo)lim=Math.min(lim,dC(q)-62)}}
+    /* le pion en couverture suit le dernier véhicule ; son secteur tourne avec lui pour rester tourné vers l'arrière */
+    for(const o of pm)if(o.suit){const p=o.suit(vm[vm.length-1].d||0);o.g.setAttribute('transform',`translate(${p.x} ${p.y})`);
+      o.ms.forEach(({c,t})=>c.setAttribute('transform',`translate(${p.x-o.a.x} ${p.y-o.a.y}) ${c.tagName==='text'?'':`rotate(${(p.h-o.h0)*180/Math.PI} ${o.a.x} ${o.a.y}) `}${t}`))}
     /* le reste de la colonne remonte dans la rue d'arrivée */
     if(col.length){const u=colU(el_);if(u<1)fin=false;for(const o of col){const d=o.d0+(o.d1-o.d0)*u,q=rearPt(d),n=rearPt(d-6);vehAt(o.v,q.x,q.y,Math.atan2(n.y-q.y,n.x-q.x));
       if(o.v===VEH[lastV])sackG.setAttribute('transform',`translate(${q.x-o.v.home[0]} ${q.y-o.v.home[1]})`)}}
