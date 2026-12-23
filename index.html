@@ -179,7 +179,7 @@ body.pick #mis{position:static;transform:none;margin:12px auto;flex:none;max-hei
   <div class="row"><button type="button" class="pri" data-mod="1">Disperser une place</button>
   <button type="button" class="pri" data-mod="2">Protéger les pompiers pendant les violences urbaines</button></div>
 </div>
-<p id="ver">Version 2.6 – 22 décembre 2026</p>
+<p id="ver">Version 2.7 – 23 décembre 2026</p>
 <div class="sheet" id="cdt" role="dialog" aria-labelledby="cd-t">
   <h2 id="cd-t">Conduite à tenir</h2>
   <p>Si le pion rencontre des casseurs pendant son trajet, que doit-il faire ?</p>
@@ -272,7 +272,7 @@ const HOME={};
 /* colonne de départ : les pions alignés verticalement dans le prolongement de notre axe d'arrivée */
 /* véhicules : un par peloton, sous le pion dans la colonne de départ */
 let VEH={};
-function vehAt(v,x,y,a){v.x=x;v.y=y;v.g.setAttribute('transform',`translate(${x} ${y}) rotate(${a*180/Math.PI+90})`)}
+function vehAt(v,x,y,a,k=1){v.x=x;v.y=y;v.g.setAttribute('transform',`translate(${x} ${y}) rotate(${a*180/Math.PI+90})${k===1?'':` scale(${k.toFixed(3)})`}`)}
 const SLOTS=()=>MOD===2?['P2','P3','PI','FPT','GA','P4']:BASE;
 function drawVeh(){const G=$('veh');G.innerHTML='';VEH={};
   SLOTS().forEach(id=>{const g=el('g',{},G),fpt=id==='FPT';
@@ -1063,19 +1063,24 @@ function animCrowd(P,cb){if(MOD===2){const m=anim2(P,cb);log(m);return m}const C
   let jDrawn=false,pfM=-1e9;
   pm.forEach(o=>o.g.setAttribute('transform',`translate(${o.a.x} ${o.a.y})`));$('fin').classList.add('hid');
   /* deux véhicules suivent la foule qui part par la rue de dégagement, derrière les pelotons qui la poussent */
-  let vm=[],col=[];
+  /* deux de front : véhicules réduits (VK), rangées plus serrées */
+  const VK=.55;let vm=[],col=[],duo=false;
   if(fl.moves&&fl.exOpen&&pm.length){const ex=S[fl.ex],rs=S[town.rear],ee=rs.pts[rs.pts.length-1];
     /* pelotons qui poussent la foule : mission « Disperser », ou pion qui a suivi la foule dans la rue de dégagement */
     const onEx=f=>stD(f,ex)<=40&&dC(f)>CR;
     const push=KS(P).filter(k=>{const q=P[k],f=q.fin||q;return q.m==='disperser'||pushK.includes(k)&&dC(f)>CR||(q.fin&&dist(q,q.fin)>8&&onEx(f))});
     const fds=push.map(k=>{const f=P[k].fin||P[k];return onEx(f)||pushK.includes(k)&&dC(f)>CR?exDist(f):CR+50}).sort((a,b)=>b-a);
     /* un véhicule par peloton qui pousse, chacun 62 m derrière le précédent (au besoin jusque dans notre rue d'arrivée) */
-    let prev=Math.min(...fds)-R-22+62;const ends=fds.map(()=>{prev=prev-62;return prev}).filter(e=>e>=CR+INS);
+    const f0=Math.min(...fds),one=fds.map((_,n)=>f0-R-22-n*62).filter(e=>e>=CR+INS),
+      /* pas assez de place en file dans la rue de dégagement : deux véhicules côte à côte par rangée */
+      two=fds.map((_,n)=>f0-R-15-(n>>1)*37).filter(e=>e>=CR+INS);
+    duo=fds.length>1&&two.length>one.length;const ends=duo?two:one;
     BASE.slice(0,ends.length).forEach((vid,n)=>{const v=VEH[vid],end=ends[n],pts=[];
       const stop=end>=0?CR+30:Math.max(-end,CR+30);
       for(let d=v.d;d>=stop;d-=20)pts.push(rearPt(d));
+      const ia=pts.length-1;
       if(end>=0){for(let d=CR+10;d<=end;d+=15)pts.push(along(ex,d));pts.push(along(ex,end))}else pts.push(rearPt(-end));
-      const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+dist(pts[i-1],pts[i]));vm.push({v,pts,L,dl:n*250})});
+      const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+dist(pts[i-1],pts[i]));vm.push({v,pts,L,dl:(duo?n>>1:n)*250,la:L[ia],lb:L[ia+1],side:!duo||(n===ends.length-1&&n%2===0)?0:n%2?1:-1})});
     /* les véhicules qui ne suivent pas restent dans la rue d'arrivée et remontent : l'avant du premier touche l'intersection avec la place */
     if(push.length)BASE.slice(ends.length).forEach((vid,n)=>col.push({v:VEH[vid],d0:VEH[vid].d,d1:CR+INS+29+n*62}));
     /* un pion resté en couverture de la colonne remonte d'autant */
@@ -1086,8 +1091,16 @@ function animCrowd(P,cb){if(MOD===2){const m=anim2(P,cb);log(m);return m}const C
       const r0=rearPt(d),dx=o.b.x-r0.x,dy=o.b.y-r0.y;o.cov=u=>{const q=rearPt(d-sh*u);return{x:q.x+dx,y:q.y+dy}};o.ms=document.querySelector(`#mission [data-ms="${o.k}"]`);o.b=o.cov(1)})}}
   let vStart=null;
   const colU=e=>{const t=vStart===null?0:Math.max(0,Math.min(1,(e-vStart-vm.length*250)/(T*.8)));return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2};
+  /* de front : wOf = avancement du passage de la file aux rangées, terminé tôt sur la place ; duoD = distance atteinte sans toucher
+     les véhicules de devant : le second d'une rangée reste derrière le premier, puis remonte peu à peu à sa hauteur */
+  const wL=o=>Math.max(20,Math.min(60,o.lb-o.la-55)),wOf=(o,d)=>Math.max(0,Math.min(1,(d-o.la)/wL(o)));
+  const duoD=(o,n,d)=>{for(let m=n%2?n-1:n-2;m>=0&&m>=n-3;m--){const f=vm[m],gf=f.d-f.lb,kf=1-(1-VK)*wOf(f,f.d),gE=f.L[f.L.length-1]-f.lb-12,gU=Math.min(o.la+wL(o)-o.lb+37,gE-6);
+      const same=n%2&&m===n-1,gap=x=>same&&gf>=gU?37*(1-Math.max(0,Math.min(1,(gf-gU)/(gE-gU)))):62*(kf+1-(1-VK)*wOf(o,x))/2+2;
+      const good=x=>gf-(x-o.lb)>=gap(x);if(!good(d)){let lo=0,hi=d;for(let i=0;i<18;i++){const c=(lo+hi)/2;good(c)?lo=c:hi=c}d=lo}}return d};
   const vpos=(o,t)=>{const tot=o.L[o.L.length-1],d=t*tot;let i=1;while(i<o.L.length-1&&o.L[i]<d)i++;const a=o.pts[i-1],b=o.pts[i],u=o.L[i]>o.L[i-1]?(d-o.L[i-1])/(o.L[i]-o.L[i-1]):0;
-    vehAt(o.v,a.x+(b.x-a.x)*u,a.y+(b.y-a.y)*u,Math.atan2(b.y-a.y,b.x-a.x)||-Math.PI/2)};
+    /* de front : le véhicule se réduit et s'écarte de l'axe en entrant sur la place */
+    const w=duo?wOf(o,d):0,k=1-(1-VK)*w,h=Math.atan2(b.y-a.y,b.x-a.x)||-Math.PI/2,lt=o.side*13*w;
+    vehAt(o.v,a.x+(b.x-a.x)*u-Math.sin(h)*lt,a.y+(b.y-a.y)*u+Math.cos(h)*lt,h,k)};
   /* point sensible non protégé : des casseurs arrivent par sa rue et le saccagent */
   const adv=[];let sacked=false;
   /* fauteurs de troubles : interpellés (ils disparaissent), sinon ils attaquent le peloton le plus proche et le blessent */
@@ -1153,12 +1166,13 @@ function animCrowd(P,cb){if(MOD===2){const m=anim2(P,cb);log(m);return m}const C
     else{const t=Math.min(1,el_/(T*.8));casMv.forEach(o=>{if(o.g)o.g.setAttribute('transform',`translate(${(o.to.x-o.c.x)*t} ${(o.to.y-o.c.y)*t})`)});if(t>=1&&!casDone){casDone=true;if(fl.onPl)fdoHurt()}}
     /* les véhicules ne suivent que lorsque tous les pions qui repoussent sont entrés dans la rue de dégagement, et restent toujours derrière eux */
     if((vm.length||col.length)&&vStart===null){const inS=!pushers.length?el_>=CS:pushers.every(o=>{const p=pushAx(o,Math.max(0,Math.min(1,(el_-150-o.st)/TP)));return axF(p)>=Math.min(o.dB,CR+R)-2});if(inS)vStart=el_}
-    {const back=pushers.length?Math.min(...pushers.map(o=>axF(pushAx(o,Math.max(0,Math.min(1,(el_-150-o.st)/TP)))))):1e9;let lim=back-R-22;
-      for(const o of vm){let t=vStart===null?0:Math.max(0,Math.min(1,(el_-vStart-o.dl)/(T*.8)));if(vm.length&&t<1)fin=false;t=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+    {const back=pushers.length?Math.min(...pushers.map(o=>axF(pushAx(o,Math.max(0,Math.min(1,(el_-150-o.st)/TP)))))):1e9;let lim=back-R-(duo?15:22);
+      for(const [n,o] of vm.entries()){let t=vStart===null?0:Math.max(0,Math.min(1,(el_-vStart-o.dl)/(T*.8)));if(vm.length&&t<1)fin=false;t=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
         const vp=u=>{const tot=o.L[o.L.length-1],d=u*tot;let i=1;while(i<o.L.length-1&&o.L[i]<d)i++;const a=o.pts[i-1],b=o.pts[i],w=o.L[i]>o.L[i-1]?(d-o.L[i-1])/(o.L[i]-o.L[i-1]):0;return{x:a.x+(b.x-a.x)*w,y:a.y+(b.y-a.y)*w}};
         const ok=u=>{const q=vp(u);return !(stD(q,exS)<=40&&dC(q)>CR-10)||dC(q)<=lim};
         if(!ok(t)){let lo=0,hi=t;for(let k=0;k<18;k++){const m_=(lo+hi)/2;ok(m_)?lo=m_:hi=m_}t=lo}
-        vpos(o,t);const q=vp(t);if(stD(q,exS)<=40&&dC(q)>CR-10)lim=Math.min(lim,dC(q)-62)}}
+        const tot=o.L[o.L.length-1];if(duo)t=duoD(o,n,t*tot)/tot;o.d=t*tot;
+        vpos(o,t);const q=vp(t);if(stD(q,exS)<=40&&dC(q)>CR-10&&!duo)lim=Math.min(lim,dC(q)-62)}}
     /* le reste de la colonne remonte dans la rue d'arrivée */
     if(col.length){const u=colU(el_);if(u<1)fin=false;for(const o of col){const d=o.d0+(o.d1-o.d0)*u,q=rearPt(d),n=rearPt(d-6);vehAt(o.v,q.x,q.y,Math.atan2(n.y-q.y,n.x-q.x));
       if(o.v===VEH[lastV])sackG.setAttribute('transform',`translate(${q.x-o.v.home[0]} ${q.y-o.v.home[1]})`)}}
